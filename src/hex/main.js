@@ -1394,6 +1394,16 @@ function showDragTarget(target) {
   hint.classList.add("is-visible");
 }
 
+const HEX_ROW_SCALE = Math.sqrt(3);
+
+/** Screen-space vector from one hex centre to an adjacent one, in tile units. */
+function neighborDragVector(from, to) {
+  return {
+    x: 1.5 * (to.c - from.c),
+    y: (to.r + hexShift(to.c) - (from.r + hexShift(from.c))) * HEX_ROW_SCALE,
+  };
+}
+
 /** Pick the neighbor cell whose hex-centre direction best matches the drag. */
 function dragTargetFor(from, dx, dy) {
   const distance = Math.hypot(dx, dy);
@@ -1401,12 +1411,17 @@ function dragTargetFor(from, dx, dy) {
   let best = null;
   let bestAlignment = -Infinity;
   for (const neighbor of hexNeighbors(from.r, from.c)) {
-    const vx = 1.5 * (neighbor.c - from.c);
-    const vy = neighbor.r + hexShift(neighbor.c) - (from.r + hexShift(from.c));
-    const alignment = (vx * dx + vy * dy) / (Math.hypot(vx, vy) * distance);
+    const vector = neighborDragVector(from, neighbor);
+    const length = Math.hypot(vector.x, vector.y);
+    const alignment = (vector.x * dx + vector.y * dy) / (length * distance);
     if (alignment > bestAlignment) {
       bestAlignment = alignment;
-      best = { r: neighbor.r, c: neighbor.c };
+      best = {
+        r: neighbor.r,
+        c: neighbor.c,
+        dirX: vector.x / length,
+        dirY: vector.y / length,
+      };
     }
   }
   return best;
@@ -1442,14 +1457,14 @@ function updateDragVisual(event) {
 
   const target = dragTargetFor(start, dx, dy);
   if (!target) return;
-  const horizontal = Math.abs(dx) >= Math.abs(dy);
-  const signX = dx >= 0 ? 1 : -1;
-  const signY = dy >= 0 ? 1 : -1;
   const maxOffset = (appState.els.board.getBoundingClientRect().width / 7) * 0.34;
   const offset = Math.min(maxOffset, distance * 0.82);
   tile.style.transitionDuration = "75ms";
-  tile.style.setProperty("--drag-x", horizontal ? `${(signX * offset).toFixed(2)}px` : "0px");
-  tile.style.setProperty("--drag-y", horizontal ? "0px" : `${(signY * offset).toFixed(2)}px`);
+  // Lean along the chosen neighbor's actual hex-centre direction. Using both
+  // axes for the four diagonal neighbors gives the hex board all six drag
+  // directions instead of square's four cardinal directions.
+  tile.style.setProperty("--drag-x", `${(target.dirX * offset).toFixed(2)}px`);
+  tile.style.setProperty("--drag-y", `${(target.dirY * offset).toFixed(2)}px`);
   if (!tile.classList.contains("is-dragging")) {
     tile.classList.add("is-dragging");
     if (appState.selected) clearSelection();

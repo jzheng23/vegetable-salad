@@ -145,6 +145,41 @@ function findDressingMove(level, maxSeeds = 80) {
   throw new Error("No non-winning dressing move fixture found.");
 }
 
+const columnShift = (column) => (column % 2 === 0 ? 0 : 0.5);
+
+function dragDirectionBetween(from, to) {
+  const dx = 1.5 * (to.c - from.c);
+  const dy = (to.r + columnShift(to.c) - from.r - columnShift(from.c)) * Math.sqrt(3);
+  if (Math.abs(dx) < 0.001) return dy < 0 ? "up" : "down";
+  return `${dy < 0 ? "upper" : "lower"}-${dx > 0 ? "right" : "left"}`;
+}
+
+function findSixDirectionDrags(level, maxSeeds = 240) {
+  const order = ["up", "upper-right", "lower-right", "down", "lower-left", "upper-left"];
+  const found = new Map();
+  for (let seed = 1; seed <= maxSeeds && found.size < order.length; seed += 1) {
+    const game = freshEngine(level, seed);
+    for (const move of game.getValidMoves()) {
+      // A legal swap is reversible, so both drag orientations are valid.
+      for (const [from, to] of [
+        [move.a, move.b],
+        [move.b, move.a],
+      ]) {
+        const direction = dragDirectionBetween(from, to);
+        if (found.has(direction)) continue;
+        const sim = game.clone();
+        const result = sim.attemptSwap(from, to);
+        if (result.valid && result.outcome === "playing") {
+          found.set(direction, { direction, seed, from: { ...from }, to: { ...to }, after: sim });
+        }
+      }
+    }
+  }
+  const missing = order.filter((direction) => !found.has(direction));
+  if (missing.length > 0) throw new Error(`Could not find valid level-25 drags for: ${missing.join(", ")}`);
+  return order.map((direction) => found.get(direction));
+}
+
 try {
   // -----------------------------------------------------------------------
   // 1. Hex home and navigation between the two chapters
@@ -411,21 +446,101 @@ try {
   // -----------------------------------------------------------------------
   // 4. Drag, win dialog, save, next level, and reload persistence
   // -----------------------------------------------------------------------
-  await fresh(`${BASE}/hex.html?seed=3`);
-  await openLevel(25);
-  const dragFrom = await center(0, 3);
-  const dragTo = await center(1, 3);
-  await page.mouseDrag(dragFrom.x, dragFrom.y, dragTo.x, dragTo.y, 6);
-  await settle();
-  const dragUi = await page.evaluate(`({
-    moves: document.querySelector('[data-hud="moves"]').textContent,
-    score: document.querySelector('[data-hud="score"]').textContent,
-    tiles: document.querySelectorAll(".tile").length
-  })`);
-  assert.equal(dragUi.moves, "19");
-  assert.equal(dragUi.score, "850");
-  assert.equal(dragUi.tiles, 61);
-  record("Pointer drag performs a hex swap", "dragging 0,3 toward 1,3 spends a move and awards 850");
+  const sixDirectionDrags = findSixDirectionDrags(introLevel);
+  for (const fixture of sixDirectionDrags) {
+    await fresh(`${BASE}/hex.html?seed=${fixture.seed}`);
+    await openLevel(25);
+    const start = await center(fixture.from.r, fixture.from.c);
+    const end = await center(fixture.to.r, fixture.to.c);
+    const tileId = await page.evaluate(
+      `document.querySelector('.tile[data-r="${fixture.from.r}"][data-c="${fixture.from.c}"]').dataset.id`,
+    );
+    await page.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: start.x, y: start.y });
+    await page.send("Input.dispatchMouseEvent", {
+      type: "mousePressed",
+      x: start.x,
+      y: start.y,
+      button: "left",
+      buttons: 1,
+      clickCount: 1,
+    });
+    for (let step = 1; step <= 6; step += 1) {
+      const ratio = step / 6;
+      await page.send("Input.dispatchMouseEvent", {
+        type: "mouseMoved",
+        x: start.x + (end.x - start.x) * ratio,
+        y: start.y + (end.y - start.y) * ratio,
+        button: "left",
+        buttons: 1,
+      });
+      await page.sleep(16);
+    }
+    await page.sleep(150);
+    const during = await page.evaluate(`(() => {
+      const tile = document.querySelector('.tile[data-id="${tileId}"]');
+      const hint = document.querySelector(".drag-target");
+      const hintBox = hint?.getBoundingClientRect();
+      const target = document.querySelector('.tile[data-r="${fixture.to.r}"][data-c="${fixture.to.c}"]');
+      const targetBox = target?.getBoundingClientRect();
+      return {
+        dragging: tile?.classList.contains("is-dragging"),
+        dragX: tile?.style.getPropertyValue("--drag-x"),
+        dragY: tile?.style.getPropertyValue("--drag-y"),
+        hintVisible: hint?.classList.contains("is-visible"),
+        hintR: hint?.style.getPropertyValue("--r"),
+        hintC: hint?.style.getPropertyValue("--c"),
+        hintMatchesTarget:
+          Boolean(hintBox && targetBox) &&
+          Math.abs(hintBox.x - targetBox.x) < 1 &&
+          Math.abs(hintBox.y - targetBox.y) < 1
+      };
+    })()`);
+    const vx = 1.5 * (fixture.to.c - fixture.from.c);
+    const vy = (fixture.to.r + columnShift(fixture.to.c) - fixture.from.r - columnShift(fixture.from.c)) * Math.sqrt(3);
+    const unitLength = Math.hypot(vx, vy);
+    const dragX = Number.parseFloat(during.dragX);
+    const dragY = Number.parseFloat(during.dragY);
+    const dragLength = Math.hypot(dragX, dragY);
+    assert.equal(during.dragging, true, `${fixture.direction}: grabbed tile should be in the dragging state`);
+    assert.ok(dragLength > 1, `${fixture.direction}: the tile should visibly lean toward the pointer`);
+    assert.ok(
+      Math.abs(dragX / dragLength - vx / unitLength) < 0.02 &&
+        Math.abs(dragY / dragLength - vy / unitLength) < 0.02,
+      `${fixture.direction}: lean should follow (${(vx / unitLength).toFixed(2)}, ${(vy / unitLength).toFixed(2)}), got (${(dragX / dragLength).toFixed(2)}, ${(dragY / dragLength).toFixed(2)})`,
+    );
+    assert.equal(during.hintVisible, true, `${fixture.direction}: valid target hint should be visible`);
+    assert.equal(during.hintR, String(fixture.to.r), `${fixture.direction}: hint row`);
+    assert.equal(during.hintC, String(fixture.to.c), `${fixture.direction}: hint column`);
+    assert.equal(during.hintMatchesTarget, true, `${fixture.direction}: hint should sit on the target hex`);
+
+    await page.send("Input.dispatchMouseEvent", {
+      type: "mouseReleased",
+      x: end.x,
+      y: end.y,
+      button: "left",
+      buttons: 0,
+      clickCount: 1,
+    });
+    await settle();
+    const dragUi = await page.evaluate(`({
+      moves: document.querySelector('[data-hud="moves"]').textContent,
+      score: document.querySelector('[data-hud="score"]').textContent,
+      tiles: document.querySelectorAll(".tile").length,
+      selected: document.querySelectorAll(".tile.is-selected").length,
+      dragging: document.querySelectorAll(".tile.is-dragging").length,
+      result: Boolean(document.querySelector(".result-overlay"))
+    })`);
+    assert.equal(dragUi.moves, String(fixture.after.movesLeft), `${fixture.direction}: moves after drag`);
+    assert.equal(dragUi.score, fixture.after.score.toLocaleString("en-US"), `${fixture.direction}: score after drag`);
+    assert.equal(dragUi.tiles, 61, `${fixture.direction}: board should refill`);
+    assert.equal(dragUi.selected, 0);
+    assert.equal(dragUi.dragging, 0);
+    assert.equal(dragUi.result, false);
+  }
+  record(
+    "Pointer drag follows and completes all six hex directions",
+    "up, upper-right, lower-right, down, lower-left, and upper-left; diagonal leans use both axes and every hint lands on the intended neighbor",
+  );
 
   await fresh(`${BASE}/hex.html?seed=3`);
   await openLevel(25);
