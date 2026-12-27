@@ -1,16 +1,19 @@
 import { rngFrom } from "../core/rng.js";
 
 /**
- * A true flat-top hex board in an odd-q vertical layout.
+ * A true flat-top hex board in an odd-q vertical layout, shaped as a hexagon.
  *
- * Rows run from top to bottom inside each column. Odd columns are shifted down
- * by half a hex, so one cell has six neighbors. The three straight-line axes
- * are the column, the "\" diagonal, and the "/" diagonal.
+ * The 61 cells form a radius-4 hex island. Columns are vertically stacked and
+ * odd columns are shifted down by half a hex, so one cell has six neighbors.
+ * The three straight-line axes are the column, the "\" diagonal, and the "/"
+ * diagonal. The row and column sizes below describe the bounding box; use
+ * hexCellExists or HEX_CELLS to iterate the actual island.
  */
-export const HEX_ROWS = 7;
-export const HEX_COLS = 9;
+export const HEX_RADIUS = 4;
+export const HEX_ROWS = HEX_RADIUS * 2 + 1;
+export const HEX_COLS = HEX_ROWS;
 export const HEX_COLOR_COUNT = 5;
-export const HEX_CELL_COUNT = HEX_ROWS * HEX_COLS;
+export const HEX_CELL_COUNT = 1 + 3 * HEX_RADIUS * (HEX_RADIUS + 1);
 export const HEX_TARGET = 15000;
 export const HEX_MOVES = 18;
 
@@ -20,6 +23,40 @@ const sameCell = (a, b) => a.r === b.r && a.c === b.c;
 function inBounds(r, c) {
   return r >= 0 && r < HEX_ROWS && c >= 0 && c < HEX_COLS;
 }
+
+/** Centered axial coordinates for an offset cell on the radius-4 island. */
+export function hexAxial(r, c) {
+  return {
+    q: c - HEX_RADIUS,
+    r: r - Math.floor(c / 2) - Math.floor(HEX_RADIUS / 2),
+  };
+}
+
+export function hexCellExists(r, c) {
+  if (!inBounds(r, c)) return false;
+  const axial = hexAxial(r, c);
+  return (
+    Math.abs(axial.q) <= HEX_RADIUS &&
+    Math.abs(axial.r) <= HEX_RADIUS &&
+    Math.abs(axial.q + axial.r) <= HEX_RADIUS
+  );
+}
+
+function buildHexCells() {
+  const cells = [];
+  for (let r = 0; r < HEX_ROWS; r += 1) {
+    for (let c = 0; c < HEX_COLS; c += 1) {
+      if (hexCellExists(r, c)) cells.push({ r, c });
+    }
+  }
+  return cells;
+}
+
+export const HEX_CELLS = buildHexCells();
+export const HEX_COLUMN_RANGES = Array.from({ length: HEX_COLS }, (_, c) => {
+  const rows = HEX_CELLS.filter((cell) => cell.c === c).map((cell) => cell.r);
+  return { c, top: Math.min(...rows), bottom: Math.max(...rows) };
+});
 
 function colorOf(cell) {
   if (cell === null || cell === undefined) return null;
@@ -34,9 +71,10 @@ function swapCells(board, a, b) {
 
 /** The six edge-neighbors of a hex cell, in bounds. */
 export function hexNeighbors(r, c) {
+  if (!hexCellExists(r, c)) return [];
   const neighbors = [];
   const add = (rr, cc) => {
-    if (inBounds(rr, cc)) neighbors.push({ r: rr, c: cc });
+    if (hexCellExists(rr, cc)) neighbors.push({ r: rr, c: cc });
   };
   add(r - 1, c);
   add(r + 1, c);
@@ -75,15 +113,12 @@ export function findHexMatches(board) {
     line.cells.push({ r, c, order, color });
   };
 
-  for (let r = 0; r < HEX_ROWS; r += 1) {
-    for (let c = 0; c < HEX_COLS; c += 1) {
-      const color = colorOf(board[r]?.[c]);
-      const q = c;
-      const axialRow = r - Math.floor(c / 2);
-      add("column", q, r, r, c, color);
-      add("diag-down", axialRow, q, r, c, color);
-      add("diag-up", q + axialRow, q, r, c, color);
-    }
+  for (const { r, c } of HEX_CELLS) {
+    const color = colorOf(board[r]?.[c]);
+    const { q, r: axialRow } = hexAxial(r, c);
+    add("column", q, r, r, c, color);
+    add("diag-down", axialRow, q, r, c, color);
+    add("diag-up", q + axialRow, q, r, c, color);
   }
 
   const groups = [];
@@ -123,52 +158,48 @@ export function findHexMatches(board) {
 /** Every swap of two neighboring cells that would create a line match. */
 export function getValidHexSwaps(board) {
   const swaps = [];
-  for (let r = 0; r < HEX_ROWS; r += 1) {
-    for (let c = 0; c < HEX_COLS; c += 1) {
-      if (colorOf(board[r]?.[c]) === null) continue;
-      for (const neighbor of hexNeighbors(r, c)) {
-        if (keyOf(neighbor.r, neighbor.c) <= keyOf(r, c)) continue;
-        if (colorOf(board[neighbor.r]?.[neighbor.c]) === null) continue;
-        const a = { r, c };
-        const b = neighbor;
-        swapCells(board, a, b);
-        const groups = findHexMatches(board);
-        const matched = groups.some((group) =>
-          group.cells.some((cell) => sameCell(cell, a) || sameCell(cell, b)),
-        );
-        swapCells(board, a, b);
-        if (matched) swaps.push({ a, b });
-      }
+  for (const { r, c } of HEX_CELLS) {
+    if (colorOf(board[r]?.[c]) === null) continue;
+    for (const neighbor of hexNeighbors(r, c)) {
+      if (keyOf(neighbor.r, neighbor.c) <= keyOf(r, c)) continue;
+      if (colorOf(board[neighbor.r]?.[neighbor.c]) === null) continue;
+      const a = { r, c };
+      const b = neighbor;
+      swapCells(board, a, b);
+      const groups = findHexMatches(board);
+      const matched = groups.some((group) =>
+        group.cells.some((cell) => sameCell(cell, a) || sameCell(cell, b)),
+      );
+      swapCells(board, a, b);
+      if (matched) swaps.push({ a, b });
     }
   }
   return swaps;
 }
 
 /**
- * Build a colour grid with no matches and at least one legal swap. Cells are
- * filled column by column, rejecting any colour that would complete a run.
+ * Build a colour grid with no matches and at least one legal swap. Only the
+ * 61 island cells are filled; the unused corners of the bounding box stay null.
  */
 function generateCleanGrid(rng) {
   for (let attempt = 0; attempt < 500; attempt += 1) {
     const board = Array.from({ length: HEX_ROWS }, () => Array(HEX_COLS).fill(null));
     let complete = true;
-    for (let c = 0; c < HEX_COLS && complete; c += 1) {
-      for (let r = 0; r < HEX_ROWS; r += 1) {
-        const choices = rng.shuffle([0, 1, 2, 3, 4]);
-        let placed = false;
-        for (const color of choices) {
-          board[r][c] = color;
-          const groups = findHexMatches(board);
-          if (!groups.some((group) => group.cells.some((cell) => cell.r === r && cell.c === c))) {
-            placed = true;
-            break;
-          }
-          board[r][c] = null;
-        }
-        if (!placed) {
-          complete = false;
+    for (const { r, c } of HEX_CELLS) {
+      const choices = rng.shuffle([0, 1, 2, 3, 4]);
+      let placed = false;
+      for (const color of choices) {
+        board[r][c] = color;
+        const groups = findHexMatches(board);
+        if (!groups.some((group) => group.cells.some((cell) => cell.r === r && cell.c === c))) {
+          placed = true;
           break;
         }
+        board[r][c] = null;
+      }
+      if (!placed) {
+        complete = false;
+        break;
       }
     }
     if (!complete || findHexMatches(board).length > 0) continue;
@@ -191,11 +222,12 @@ export class HexGame {
 
     if (spec) {
       if (!Array.isArray(spec) || spec.length !== HEX_ROWS || spec.some((row) => !Array.isArray(row) || row.length !== HEX_COLS)) {
-        throw new Error("A hex board spec must have seven rows of nine cells.");
+        throw new Error("A hex board spec must have nine rows of nine cells.");
       }
-      this.board = spec.map((row) =>
-        row.map((cell) => {
-          const veg = colorOf(cell);
+      this.board = Array.from({ length: HEX_ROWS }, (_, r) =>
+        Array.from({ length: HEX_COLS }, (_, c) => {
+          if (!hexCellExists(r, c)) return null;
+          const veg = colorOf(spec[r][c]);
           return veg === null ? null : { id: this.ids.next++, veg };
         }),
       );
@@ -206,8 +238,11 @@ export class HexGame {
 
   generateBoard() {
     const colors = generateCleanGrid(this.rng);
-    return colors.map((row) =>
-      row.map((veg) => ({ id: this.ids.next++, veg })),
+    return colors.map((row, r) =>
+      row.map((veg, c) => {
+        if (!hexCellExists(r, c)) return null;
+        return { id: this.ids.next++, veg };
+      }),
     );
   }
 
@@ -228,7 +263,7 @@ export class HexGame {
 
   attemptSwap(a, b) {
     if (this.outcome !== "playing") return { valid: false, reason: "finished", events: [] };
-    if (!a || !b || !inBounds(a.r, a.c) || !inBounds(b.r, b.c)) {
+    if (!a || !b || !hexCellExists(a.r, a.c) || !hexCellExists(b.r, b.c)) {
       return { valid: false, reason: "invalid", events: [] };
     }
     if (!hexAdjacent(a, b)) return { valid: false, reason: "not-adjacent", events: [] };
@@ -281,8 +316,9 @@ export class HexGame {
       const moves = [];
       const spawns = [];
       for (let c = 0; c < HEX_COLS; c += 1) {
-        let write = HEX_ROWS - 1;
-        for (let r = HEX_ROWS - 1; r >= 0; r -= 1) {
+        const { top, bottom } = HEX_COLUMN_RANGES[c];
+        let write = bottom;
+        for (let r = bottom; r >= top; r -= 1) {
           const piece = this.board[r][c];
           if (!piece) continue;
           if (r !== write) {
@@ -292,7 +328,7 @@ export class HexGame {
           }
           write -= 1;
         }
-        for (let r = write; r >= 0; r -= 1) {
+        for (let r = write; r >= top; r -= 1) {
           const piece = { id: this.ids.next++, veg: this.rng.int(HEX_COLOR_COUNT) };
           this.board[r][c] = piece;
           spawns.push({ id: piece.id, veg: piece.veg, to: { r, c } });
@@ -326,11 +362,7 @@ export class HexGame {
 
   reshuffle() {
     const colors = generateCleanGrid(this.rng);
-    for (let r = 0; r < HEX_ROWS; r += 1) {
-      for (let c = 0; c < HEX_COLS; c += 1) {
-        this.board[r][c].veg = colors[r][c];
-      }
-    }
+    for (const { r, c } of HEX_CELLS) this.board[r][c].veg = colors[r][c];
   }
 
   clone() {

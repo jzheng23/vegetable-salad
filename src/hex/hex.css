@@ -468,32 +468,21 @@ svg {
   width: 100%;
   max-width: 580px;
   padding: clamp(10px, 1.5vw, 16px);
-  border-radius: clamp(24px, 2.8vw, 36px);
   background:
     repeating-linear-gradient(97deg, rgba(96, 57, 22, 0.055) 0 2px, transparent 2px 18px),
     linear-gradient(145deg, #d8af79 0%, #c8955d 46%, #d3a56d 100%);
-  box-shadow:
-    0 28px 52px rgba(62, 46, 24, 0.23),
-    0 4px 0 rgba(255, 249, 229, 0.3) inset,
-    0 -8px 0 rgba(111, 68, 29, 0.19) inset;
-}
-
-.hex-board-frame::after {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border: 1px solid rgba(255, 244, 213, 0.34);
-  border-radius: inherit;
-  pointer-events: none;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  -webkit-clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  filter: drop-shadow(0 20px 22px rgba(62, 46, 24, 0.22));
 }
 
 .hex-board {
   --hex-w: 14.2857142857%;
-  --hex-h: 13.3333333333%;
+  --hex-h: 11.1111111111%;
   position: relative;
   z-index: 1;
   width: 100%;
-  aspect-ratio: 14 / 12.9903810568;
+  aspect-ratio: 14 / 15.5884572681;
   border-radius: clamp(15px, 2vw, 22px);
   background:
     radial-gradient(circle at 50% 42%, rgba(255, 244, 214, 0.34), transparent 64%),
@@ -1107,11 +1096,6 @@ svg {
 
   .hex-board-frame {
     padding: 9px;
-    border-radius: 24px;
-  }
-
-  .hex-board-frame::after {
-    inset: 3px;
   }
 
   .hex-board {

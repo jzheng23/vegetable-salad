@@ -1,7 +1,7 @@
 import {
+  HEX_CELLS,
   HEX_COLS,
   HEX_MOVES,
-  HEX_ROWS,
   HEX_TARGET,
   HexGame,
   hexAdjacent,
@@ -26,7 +26,9 @@ const goalBarEl = document.querySelector("[data-hex-goal-bar]");
 const goalIconEl = document.querySelector("[data-hex-goal-icon]");
 
 const BOARD_WIDTH_UNITS = 1.5 * (HEX_COLS - 1) + 2;
-const BOARD_HEIGHT_UNITS = (HEX_ROWS + 0.5) * Math.sqrt(3);
+const BOARD_ROW_UNITS =
+  Math.max(...HEX_CELLS.map(({ r, c }) => r + (c % 2 === 0 ? 0 : 0.5))) + 1;
+const BOARD_HEIGHT_UNITS = BOARD_ROW_UNITS * Math.sqrt(3);
 const TIMING = {
   swap: 190,
   hold: 115,
@@ -77,7 +79,7 @@ function cellPosition(r, c) {
   const columnOffset = c % 2 === 0 ? 0 : 0.5;
   return {
     left: `${((1.5 * c) / BOARD_WIDTH_UNITS) * 100}%`,
-    top: `${((r + columnOffset) / (HEX_ROWS + 0.5)) * 100}%`,
+    top: `${((r + columnOffset) / BOARD_ROW_UNITS) * 100}%`,
   };
 }
 
@@ -195,50 +197,44 @@ function renderBoard() {
   boardEl.replaceChildren();
   const fragment = document.createDocumentFragment();
 
-  for (let r = 0; r < HEX_ROWS; r += 1) {
-    for (let c = 0; c < HEX_COLS; c += 1) {
-      const cell = document.createElement("div");
-      cell.className = `hex-cell${(r + c) % 2 === 0 ? " is-alt" : ""}`;
-      cell.dataset.r = String(r);
-      cell.dataset.c = String(c);
-      cell.setAttribute("aria-hidden", "true");
-      const position = cellPosition(r, c);
-      cell.style.left = position.left;
-      cell.style.top = position.top;
-      fragment.append(cell);
-    }
+  for (const { r, c } of HEX_CELLS) {
+    const cell = document.createElement("div");
+    cell.className = `hex-cell${(r + c) % 2 === 0 ? " is-alt" : ""}`;
+    cell.dataset.r = String(r);
+    cell.dataset.c = String(c);
+    cell.setAttribute("aria-hidden", "true");
+    const position = cellPosition(r, c);
+    cell.style.left = position.left;
+    cell.style.top = position.top;
+    fragment.append(cell);
   }
 
-  for (let r = 0; r < HEX_ROWS; r += 1) {
-    for (let c = 0; c < HEX_COLS; c += 1) {
-      const piece = state.game.board[r][c];
-      if (!piece) continue;
-      const tile = createTileElement(piece, r, c);
-      state.tileEls.set(piece.id, tile);
-      fragment.append(tile);
-    }
+  for (const { r, c } of HEX_CELLS) {
+    const piece = state.game.board[r][c];
+    if (!piece) continue;
+    const tile = createTileElement(piece, r, c);
+    state.tileEls.set(piece.id, tile);
+    fragment.append(tile);
   }
   boardEl.append(fragment);
 }
 
 function syncTilesFromGame() {
   const present = new Set();
-  for (let r = 0; r < HEX_ROWS; r += 1) {
-    for (let c = 0; c < HEX_COLS; c += 1) {
-      const piece = state.game.board[r][c];
-      if (!piece) continue;
-      present.add(piece.id);
-      let tile = state.tileEls.get(piece.id);
-      if (!tile) {
-        tile = createTileElement(piece, r, c);
-        boardEl.append(tile);
-        state.tileEls.set(piece.id, tile);
-      }
-      if (Number(tile.dataset.veg) !== piece.veg) setTileArt(tile, piece.veg);
-      setTilePosition(tile, r, c);
-      tile.classList.remove("is-spawn", "is-matched", "is-clearing", "is-hint", "is-nudged", "is-selected", "is-neighbor");
-      tile.setAttribute("aria-pressed", "false");
+  for (const { r, c } of HEX_CELLS) {
+    const piece = state.game.board[r][c];
+    if (!piece) continue;
+    present.add(piece.id);
+    let tile = state.tileEls.get(piece.id);
+    if (!tile) {
+      tile = createTileElement(piece, r, c);
+      boardEl.append(tile);
+      state.tileEls.set(piece.id, tile);
     }
+    if (Number(tile.dataset.veg) !== piece.veg) setTileArt(tile, piece.veg);
+    setTilePosition(tile, r, c);
+    tile.classList.remove("is-spawn", "is-matched", "is-clearing", "is-hint", "is-nudged", "is-selected", "is-neighbor");
+    tile.setAttribute("aria-pressed", "false");
   }
   for (const [id, tile] of state.tileEls) {
     if (!present.has(id)) {

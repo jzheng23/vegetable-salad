@@ -1,14 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  HEX_CELLS,
   HEX_CELL_COUNT,
   HEX_COLS,
+  HEX_COLUMN_RANGES,
   HEX_MOVES,
+  HEX_RADIUS,
   HEX_ROWS,
   HEX_TARGET,
   HexGame,
   findHexMatches,
   hexAdjacent,
+  hexCellExists,
   hexNeighbors,
 } from "../src/hex/engine.js";
 import { RNG } from "../src/core/rng.js";
@@ -41,55 +45,62 @@ function colorKey(piece) {
   return piece ? piece.veg : null;
 }
 
-test("the hex board is a 9 by 7 field with true six-way adjacency", () => {
-  assert.equal(HEX_ROWS, 7);
+test("the board is a 61-cell hex island with true six-way adjacency", () => {
+  assert.equal(HEX_RADIUS, 4);
+  assert.equal(HEX_ROWS, 9);
   assert.equal(HEX_COLS, 9);
-  assert.equal(HEX_CELL_COUNT, 63);
+  assert.equal(HEX_CELL_COUNT, 61);
+  assert.equal(HEX_CELLS.length, 61);
+  assert.deepEqual(
+    HEX_COLUMN_RANGES.map((column) => column.bottom - column.top + 1),
+    [5, 6, 7, 8, 9, 8, 7, 6, 5],
+  );
   assert.equal(HEX_TARGET, 15000);
   assert.equal(HEX_MOVES, 18);
 
-  assert.equal(hexNeighbors(3, 4).length, 6);
-  assert.ok(hexAdjacent({ r: 3, c: 4 }, { r: 2, c: 3 }), "upper-left diagonal neighbor");
-  assert.ok(hexAdjacent({ r: 3, c: 4 }, { r: 3, c: 5 }), "right diagonal neighbor");
+  assert.equal(hexNeighbors(4, 4).length, 6);
+  assert.ok(hexAdjacent({ r: 4, c: 4 }, { r: 3, c: 3 }), "upper-left diagonal neighbor");
+  assert.ok(hexAdjacent({ r: 4, c: 4 }, { r: 4, c: 5 }), "right diagonal neighbor");
+  assert.equal(hexCellExists(0, 0), false, "the empty corner is outside the hex island");
+  assert.equal(hexCellExists(4, 4), true, "the center belongs to the hex island");
+  assert.equal(hexCellExists(0, 4), true, "the top point belongs to the hex island");
 
   let degreeSum = 0;
-  for (let r = 0; r < HEX_ROWS; r += 1) {
-    for (let c = 0; c < HEX_COLS; c += 1) {
-      for (const neighbor of hexNeighbors(r, c)) {
-        assert.ok(hexAdjacent(neighbor, { r, c }), "adjacency must be symmetric");
-        degreeSum += 1;
-      }
+  for (const { r, c } of HEX_CELLS) {
+    for (const neighbor of hexNeighbors(r, c)) {
+      assert.ok(hexAdjacent(neighbor, { r, c }), "adjacency must be symmetric");
+      degreeSum += 1;
     }
   }
-  assert.equal(degreeSum / 2, 158, "the 9 by 7 hex field should have 158 shared edges");
+  assert.equal(degreeSum / 2, 156, "the 61-cell hex island should have 156 shared edges");
 });
 
 test("matches can run along the column and both diagonal hex axes", () => {
-  const vertical = findHexMatches(boardWith([[0, 0], [1, 0], [2, 0]]));
+  const vertical = findHexMatches(boardWith([[2, 4], [3, 4], [4, 4]]));
   assert.equal(vertical.length, 1);
   assert.equal(vertical[0].axis, "column");
   assert.equal(vertical[0].length, 3);
 
-  const downRight = findHexMatches(boardWith([[0, 0], [0, 1], [1, 2]]));
+  const downRight = findHexMatches(boardWith([[4, 3], [5, 4], [5, 5]]));
   assert.equal(downRight.length, 1);
   assert.equal(downRight[0].axis, "diag-down");
 
-  const upRight = findHexMatches(boardWith([[2, 0], [1, 1], [1, 2]]));
+  const upRight = findHexMatches(boardWith([[4, 3], [4, 4], [3, 5]]));
   assert.equal(upRight.length, 1);
   assert.equal(upRight[0].axis, "diag-up");
 });
 
 test("hex matching does not treat square-grid horizontal triples as lines", () => {
-  const groups = findHexMatches(boardWith([[1, 0], [1, 1], [1, 2]]));
+  const groups = findHexMatches(boardWith([[4, 3], [4, 4], [4, 5]]));
   assert.deepEqual(groups, []);
 });
 
 test("runs require contiguous cells and include longer matches", () => {
-  const four = findHexMatches(boardWith([[0, 0], [1, 0], [2, 0], [3, 0]]));
+  const four = findHexMatches(boardWith([[1, 4], [2, 4], [3, 4], [4, 4]]));
   assert.equal(four.length, 1);
   assert.equal(four[0].length, 4);
 
-  const gapped = findHexMatches(boardWith([[0, 0], [1, 0], [3, 0]]));
+  const gapped = findHexMatches(boardWith([[1, 4], [2, 4], [4, 4]]));
   assert.deepEqual(gapped, []);
 });
 
@@ -99,6 +110,12 @@ test("generated hex boards are clean, filled, and always have a legal swap", () 
     const pieces = game.board.flat().filter(Boolean);
     assert.equal(pieces.length, HEX_CELL_COUNT);
     assert.equal(new Set(pieces.map((piece) => piece.id)).size, HEX_CELL_COUNT);
+    for (let r = 0; r < HEX_ROWS; r += 1) {
+      for (let c = 0; c < HEX_COLS; c += 1) {
+        if (hexCellExists(r, c)) assert.ok(game.board[r][c]);
+        else assert.equal(game.board[r][c], null);
+      }
+    }
     assert.equal(findHexMatches(game.board).length, 0);
     assert.ok(game.getValidMoves().length > 0);
     assert.ok(pieces.every((piece) => piece.veg >= 0 && piece.veg < 5));
@@ -143,7 +160,7 @@ test("invalid and non-neighbor swaps cost nothing", () => {
   assert.equal(game.score, 0);
   assert.deepEqual(game.board.map((row) => row.map(colorKey)), before);
 
-  const far = game.attemptSwap({ r: 0, c: 0 }, { r: 2, c: 0 });
+  const far = game.attemptSwap({ r: 4, c: 4 }, { r: 4, c: 6 });
   assert.equal(far.valid, false);
   assert.equal(far.reason, "not-adjacent");
 });
@@ -203,13 +220,11 @@ test("the event log reconstructs the final board for the UI", () => {
   }
 
   assert.equal(replayed.size, HEX_CELL_COUNT);
-  for (let r = 0; r < HEX_ROWS; r += 1) {
-    for (let c = 0; c < HEX_COLS; c += 1) {
-      const piece = game.board[r][c];
-      assert.ok(piece);
-      const replayedPiece = replayed.get(piece.id);
-      assert.deepEqual(replayedPiece, { r, c, veg: piece.veg });
-    }
+  for (const { r, c } of HEX_CELLS) {
+    const piece = game.board[r][c];
+    assert.ok(piece);
+    const replayedPiece = replayed.get(piece.id);
+    assert.deepEqual(replayedPiece, { r, c, veg: piece.veg });
   }
 });
 
@@ -257,7 +272,12 @@ test("repeated moves keep every column full and leave no unresolved matches", ()
       const result = game.attemptSwap(move.a, move.b);
       assert.equal(result.valid, true);
       assert.equal(findHexMatches(game.board).length, 0);
-      for (const row of game.board) assert.ok(row.every(Boolean));
+      for (let r = 0; r < HEX_ROWS; r += 1) {
+        for (let c = 0; c < HEX_COLS; c += 1) {
+          if (hexCellExists(r, c)) assert.ok(game.board[r][c]);
+          else assert.equal(game.board[r][c], null);
+        }
+      }
     }
     assert.equal(game.movesLeft, 0);
     assert.equal(game.outcome, "lost");
