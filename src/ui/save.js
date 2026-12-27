@@ -5,6 +5,10 @@
  */
 const STORAGE_KEY = "vegetable-salad:save:v1";
 export const TOTAL_LEVELS = 24;
+export const HEX_FIRST_LEVEL = 25;
+export const HEX_LEVEL_COUNT = 25;
+export const HEX_LAST_LEVEL = HEX_FIRST_LEVEL + HEX_LEVEL_COUNT - 1;
+const MAX_LEVEL = HEX_LAST_LEVEL;
 
 export function defaultSave() {
   return {
@@ -34,7 +38,7 @@ export function loadSave() {
     if (!raw) return defaultSave();
     const parsed = JSON.parse(raw);
     const completed = Array.isArray(parsed.completed)
-      ? [...new Set(parsed.completed.filter((id) => Number.isInteger(id) && id >= 1 && id <= TOTAL_LEVELS))].sort(
+      ? [...new Set(parsed.completed.filter((id) => Number.isInteger(id) && id >= 1 && id <= MAX_LEVEL))].sort(
           (a, b) => a - b,
         )
       : [];
@@ -81,7 +85,7 @@ export function writeSave(save) {
 
 export function isLevelUnlocked(save, id) {
   if (save.unlockAll) return true;
-  return id === 1 || save.completed.includes(id) || save.completed.includes(id - 1);
+  return id === 1 || id === HEX_FIRST_LEVEL || save.completed.includes(id) || save.completed.includes(id - 1);
 }
 
 export function isLevelComplete(save, id) {
@@ -90,6 +94,17 @@ export function isLevelComplete(save, id) {
 
 export function nextUnfinishedLevel(save) {
   for (let id = 1; id <= TOTAL_LEVELS; id += 1) {
+    if (!save.completed.includes(id) && isLevelUnlocked(save, id)) return id;
+  }
+  return null;
+}
+
+export function countCompletedInRange(save, first, last) {
+  return save.completed.filter((id) => id >= first && id <= last).length;
+}
+
+export function nextUnfinishedLevelInRange(save, first, last) {
+  for (let id = first; id <= last; id += 1) {
     if (!save.completed.includes(id) && isLevelUnlocked(save, id)) return id;
   }
   return null;

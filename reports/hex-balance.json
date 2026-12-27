@@ -1,0 +1,588 @@
+{
+  "note": "Seeded local simulations for hex balance only. No player or network data is involved.",
+  "seeds": {
+    "goalAware": "5000 + i * 104729 + levelId * 997",
+    "random": "9000 + i * 7907 + levelId * 131"
+  },
+  "levels": [
+    {
+      "id": 25,
+      "moves": 20,
+      "goals": [
+        "score"
+      ],
+      "target": 6000,
+      "dressingLayers": 0,
+      "wrapLayers": 0,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 1.7
+      },
+      "random": {
+        "wins": 30,
+        "samples": 30,
+        "winRate": 1,
+        "averageMovesUsed": 8
+      }
+    },
+    {
+      "id": 26,
+      "moves": 22,
+      "goals": [
+        "score"
+      ],
+      "target": 15000,
+      "dressingLayers": 0,
+      "wrapLayers": 0,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 3.3
+      },
+      "random": {
+        "wins": 28,
+        "samples": 30,
+        "winRate": 0.933,
+        "averageMovesUsed": 12.9
+      }
+    },
+    {
+      "id": 27,
+      "moves": 22,
+      "goals": [
+        "score"
+      ],
+      "target": 24000,
+      "dressingLayers": 0,
+      "wrapLayers": 0,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 3.7
+      },
+      "random": {
+        "wins": 12,
+        "samples": 30,
+        "winRate": 0.4,
+        "averageMovesUsed": 20.2
+      }
+    },
+    {
+      "id": 28,
+      "moves": 18,
+      "goals": [
+        "dressing"
+      ],
+      "target": null,
+      "dressingLayers": 8,
+      "wrapLayers": 0,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 2.7
+      },
+      "random": {
+        "wins": 28,
+        "samples": 30,
+        "winRate": 0.933,
+        "averageMovesUsed": 10.4
+      }
+    },
+    {
+      "id": 29,
+      "moves": 23,
+      "goals": [
+        "score"
+      ],
+      "target": 32000,
+      "dressingLayers": 0,
+      "wrapLayers": 0,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 4
+      },
+      "random": {
+        "wins": 11,
+        "samples": 30,
+        "winRate": 0.367,
+        "averageMovesUsed": 21.2
+      }
+    },
+    {
+      "id": 30,
+      "moves": 20,
+      "goals": [
+        "dressing"
+      ],
+      "target": null,
+      "dressingLayers": 8,
+      "wrapLayers": 0,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 4.7
+      },
+      "random": {
+        "wins": 28,
+        "samples": 30,
+        "winRate": 0.933,
+        "averageMovesUsed": 13.3
+      }
+    },
+    {
+      "id": 31,
+      "moves": 22,
+      "goals": [
+        "dressing"
+      ],
+      "target": null,
+      "dressingLayers": 12,
+      "wrapLayers": 0,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 2.7
+      },
+      "random": {
+        "wins": 27,
+        "samples": 30,
+        "winRate": 0.9,
+        "averageMovesUsed": 12
+      }
+    },
+    {
+      "id": 32,
+      "moves": 25,
+      "goals": [
+        "score"
+      ],
+      "target": 40000,
+      "dressingLayers": 0,
+      "wrapLayers": 0,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 6.3
+      },
+      "random": {
+        "wins": 2,
+        "samples": 30,
+        "winRate": 0.067,
+        "averageMovesUsed": 24.9
+      }
+    },
+    {
+      "id": 33,
+      "moves": 25,
+      "goals": [
+        "score"
+      ],
+      "target": 30000,
+      "dressingLayers": 0,
+      "wrapLayers": 4,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 6.3
+      },
+      "random": {
+        "wins": 10,
+        "samples": 30,
+        "winRate": 0.333,
+        "averageMovesUsed": 22.8
+      }
+    },
+    {
+      "id": 34,
+      "moves": 20,
+      "goals": [
+        "dressing"
+      ],
+      "target": null,
+      "dressingLayers": 8,
+      "wrapLayers": 4,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 4
+      },
+      "random": {
+        "wins": 27,
+        "samples": 30,
+        "winRate": 0.9,
+        "averageMovesUsed": 14.6
+      }
+    },
+    {
+      "id": 35,
+      "moves": 25,
+      "goals": [
+        "mushrooms"
+      ],
+      "target": null,
+      "dressingLayers": 0,
+      "wrapLayers": 0,
+      "mushrooms": 2,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 9.7
+      },
+      "random": {
+        "wins": 18,
+        "samples": 30,
+        "winRate": 0.6,
+        "averageMovesUsed": 20.4
+      }
+    },
+    {
+      "id": 36,
+      "moves": 26,
+      "goals": [
+        "dressing"
+      ],
+      "target": null,
+      "dressingLayers": 8,
+      "wrapLayers": 7,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 4.3
+      },
+      "random": {
+        "wins": 21,
+        "samples": 30,
+        "winRate": 0.7,
+        "averageMovesUsed": 20.4
+      }
+    },
+    {
+      "id": 37,
+      "moves": 24,
+      "goals": [
+        "mushrooms"
+      ],
+      "target": null,
+      "dressingLayers": 0,
+      "wrapLayers": 4,
+      "mushrooms": 2,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 5
+      },
+      "random": {
+        "wins": 14,
+        "samples": 30,
+        "winRate": 0.467,
+        "averageMovesUsed": 19.1
+      }
+    },
+    {
+      "id": 38,
+      "moves": 27,
+      "goals": [
+        "score"
+      ],
+      "target": 42000,
+      "dressingLayers": 0,
+      "wrapLayers": 12,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 7.3
+      },
+      "random": {
+        "wins": 3,
+        "samples": 30,
+        "winRate": 0.1,
+        "averageMovesUsed": 26.1
+      }
+    },
+    {
+      "id": 39,
+      "moves": 22,
+      "goals": [
+        "dressing"
+      ],
+      "target": null,
+      "dressingLayers": 12,
+      "wrapLayers": 0,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 4
+      },
+      "random": {
+        "wins": 23,
+        "samples": 30,
+        "winRate": 0.767,
+        "averageMovesUsed": 16.7
+      }
+    },
+    {
+      "id": 40,
+      "moves": 27,
+      "goals": [
+        "mushrooms"
+      ],
+      "target": null,
+      "dressingLayers": 0,
+      "wrapLayers": 0,
+      "mushrooms": 3,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 6.7
+      },
+      "random": {
+        "wins": 14,
+        "samples": 30,
+        "winRate": 0.467,
+        "averageMovesUsed": 24.7
+      }
+    },
+    {
+      "id": 41,
+      "moves": 25,
+      "goals": [
+        "dressing"
+      ],
+      "target": null,
+      "dressingLayers": 16,
+      "wrapLayers": 4,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 5.7
+      },
+      "random": {
+        "wins": 21,
+        "samples": 30,
+        "winRate": 0.7,
+        "averageMovesUsed": 19.6
+      }
+    },
+    {
+      "id": 42,
+      "moves": 27,
+      "goals": [
+        "score"
+      ],
+      "target": 50000,
+      "dressingLayers": 0,
+      "wrapLayers": 10,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 8.3
+      },
+      "random": {
+        "wins": 2,
+        "samples": 30,
+        "winRate": 0.067,
+        "averageMovesUsed": 26.9
+      }
+    },
+    {
+      "id": 43,
+      "moves": 28,
+      "goals": [
+        "mushrooms"
+      ],
+      "target": null,
+      "dressingLayers": 0,
+      "wrapLayers": 8,
+      "mushrooms": 3,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 9
+      },
+      "random": {
+        "wins": 8,
+        "samples": 30,
+        "winRate": 0.267,
+        "averageMovesUsed": 26.5
+      }
+    },
+    {
+      "id": 44,
+      "moves": 27,
+      "goals": [
+        "dressing",
+        "mushrooms"
+      ],
+      "target": null,
+      "dressingLayers": 8,
+      "wrapLayers": 6,
+      "mushrooms": 2,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 6.3
+      },
+      "random": {
+        "wins": 15,
+        "samples": 30,
+        "winRate": 0.5,
+        "averageMovesUsed": 23.9
+      }
+    },
+    {
+      "id": 45,
+      "moves": 27,
+      "goals": [
+        "score"
+      ],
+      "target": 50000,
+      "dressingLayers": 0,
+      "wrapLayers": 13,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 8.3
+      },
+      "random": {
+        "wins": 6,
+        "samples": 30,
+        "winRate": 0.2,
+        "averageMovesUsed": 26
+      }
+    },
+    {
+      "id": 46,
+      "moves": 33,
+      "goals": [
+        "dressing",
+        "mushrooms"
+      ],
+      "target": null,
+      "dressingLayers": 14,
+      "wrapLayers": 4,
+      "mushrooms": 2,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 6.3
+      },
+      "random": {
+        "wins": 15,
+        "samples": 30,
+        "winRate": 0.5,
+        "averageMovesUsed": 28.9
+      }
+    },
+    {
+      "id": 47,
+      "moves": 22,
+      "goals": [
+        "dressing"
+      ],
+      "target": null,
+      "dressingLayers": 16,
+      "wrapLayers": 6,
+      "mushrooms": 0,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 4
+      },
+      "random": {
+        "wins": 17,
+        "samples": 30,
+        "winRate": 0.567,
+        "averageMovesUsed": 19.7
+      }
+    },
+    {
+      "id": 48,
+      "moves": 29,
+      "goals": [
+        "dressing",
+        "mushrooms"
+      ],
+      "target": null,
+      "dressingLayers": 14,
+      "wrapLayers": 6,
+      "mushrooms": 2,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 7.3
+      },
+      "random": {
+        "wins": 12,
+        "samples": 30,
+        "winRate": 0.4,
+        "averageMovesUsed": 27
+      }
+    },
+    {
+      "id": 49,
+      "moves": 34,
+      "goals": [
+        "dressing",
+        "mushrooms"
+      ],
+      "target": null,
+      "dressingLayers": 16,
+      "wrapLayers": 8,
+      "mushrooms": 3,
+      "goalAware": {
+        "wins": 3,
+        "samples": 3,
+        "winRate": 1,
+        "averageMovesUsed": 16.3
+      },
+      "random": {
+        "wins": 7,
+        "samples": 30,
+        "winRate": 0.233,
+        "averageMovesUsed": 32.1
+      }
+    }
+  ]
+}

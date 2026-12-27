@@ -11,6 +11,7 @@ import {
 } from "./ui/art.js";
 import {
   TOTAL_LEVELS,
+  countCompletedInRange,
   isLevelComplete,
   isLevelUnlocked,
   loadSave,
@@ -147,7 +148,11 @@ function brandBlock() {
 function topbarMarkup({ back = false } = {}) {
   return `
     <header class="topbar">
-      ${back ? `<button class="back-btn" type="button" data-action="home" aria-label="Back to level list">${icon("arrowLeft")}<span>Levels</span></button>` : `<span class="topbar-spacer" aria-hidden="true"></span>`}
+      ${
+        back
+          ? `<button class="back-btn" type="button" data-action="home" aria-label="Back to level list">${icon("arrowLeft")}<span>Levels</span></button>`
+          : `<a class="back-btn mode-link" href="./hex.html" aria-label="Play the hex chapter, levels 25 to 49">${icon("arrowRight")}<span>Hex levels</span></a>`
+      }
       ${brandBlock()}
       ${soundButtonMarkup()}
     </header>
@@ -170,7 +175,7 @@ function renderHome() {
   document.title = "Vegetable Salad";
   root.className = "app view-home";
 
-  const completedCount = appState.save.completed.length;
+  const completedCount = countCompletedInRange(appState.save, 1, TOTAL_LEVELS);
   const next = nextUnfinishedLevel(appState.save);
   const allUnlocked = Boolean(appState.save.unlockAll);
   const timerSummary = appState.save.timerEnabled ? formatClock(appState.save.timerLimitSeconds) : "Off";

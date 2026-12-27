@@ -84,6 +84,32 @@ function pepperInner() {
   `;
 }
 
+function broccoliInner() {
+  return `
+    ${shadow(0.11)}
+    <path d="M42 86C43 73 42 62 38 53L47 49C49 60 51 72 52 86Z" fill="#A8CB7D"/>
+    <path d="M51 86C53 75 55 63 56 50L64 52C61 64 59 75 58 86Z" fill="#8CB964"/>
+    <path d="M45 60C46 68 47 76 48 84" fill="none" stroke="#C6E0A2" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+    <circle cx="50" cy="32" r="22" fill="#3F7D48"/>
+    <circle cx="28" cy="37" r="14" fill="#4B8D52"/>
+    <circle cx="72" cy="37" r="14" fill="#3A7140"/>
+    <circle cx="38" cy="24" r="13" fill="#569B5C"/>
+    <circle cx="63" cy="25" r="13" fill="#4B8E53"/>
+    <circle cx="43" cy="44" r="11" fill="#48874E"/>
+    <circle cx="57" cy="44" r="11" fill="#3D7945"/>
+    <circle cx="50" cy="21" r="10" fill="#5EA762"/>
+    <g fill="#77BB75">
+      <circle cx="39" cy="27" r="2.4"/>
+      <circle cx="55" cy="23" r="2.2"/>
+      <circle cx="65" cy="35" r="2.4"/>
+      <circle cx="31" cy="40" r="2"/>
+      <circle cx="47" cy="38" r="2.2"/>
+      <circle cx="59" cy="46" r="1.8"/>
+    </g>
+    <path d="M28 33C33 24 41 20 49 19" fill="none" stroke="#8FD08B" stroke-width="3.4" stroke-linecap="round" opacity=".82"/>
+  `;
+}
+
 function mushroomInner() {
   return `
     <ellipse cx="50" cy="87" rx="25" ry="5" fill="#1e3d2f" opacity=".13"/>
@@ -114,7 +140,7 @@ function dressingBottleInner() {
   `;
 }
 
-const VEG_INNERS = [tomatoInner, cucumberInner, carrotInner, cabbageInner, pepperInner];
+const VEG_INNERS = [tomatoInner, cucumberInner, carrotInner, cabbageInner, pepperInner, broccoliInner];
 
 function svg(inner, className = "veg-svg", extra = "") {
   return `<svg class="${className}" viewBox="0 0 100 100" aria-hidden="true" focusable="false" ${extra}>${inner}</svg>`;
@@ -150,10 +176,19 @@ function croutonsAround() {
 }
 
 function julienneMarks(axis) {
-  const arrow =
-    axis === "row"
-      ? `<path d="M-8 0H8M4 -5L9 0 4 5M-4 -5L-9 0-4 5" />`
-      : `<path d="M0 -8V8M-5 -4L0 -9 5 -4M-5 4L0 9 5 4" />`;
+  let arrow;
+  if (axis === "row") {
+    arrow = `<path d="M-8 0H8M4 -5L9 0 4 5M-4 -5L-9 0-4 5" />`;
+  } else if (axis === "diag-down") {
+    // The hex "\\" axis: running from upper-left down to lower-right.
+    arrow = `<path d="M-6 -6L6 6M-6 -1L-6 -6 -1 -6M6 1L6 6 1 6" />`;
+  } else if (axis === "diag-up") {
+    // The hex "/" axis: running from lower-left up to upper-right.
+    arrow = `<path d="M-6 6L6 -6M-6 1L-6 6 -1 6M6 -1L6 -6 1 -6" />`;
+  } else {
+    // Square columns and hex columns both clear straight up and down.
+    arrow = `<path d="M0 -8V8M-5 -4L0 -9 5 -4M-5 4L0 9 5 4" />`;
+  }
   return `
     <svg class="special-overlay julienne-marks" viewBox="0 0 100 100" aria-hidden="true">
       <g fill="none" stroke="#FFF8E4" stroke-width="5" stroke-linecap="round" opacity=".94">
@@ -203,12 +238,20 @@ export function pieceArt(piece) {
 }
 
 export function pieceLabel(piece) {
-  const names = ["Tomato", "Cucumber", "Carrot", "Red cabbage", "Yellow pepper"];
+  const names = ["Tomato", "Cucumber", "Carrot", "Red cabbage", "Yellow pepper", "Broccoli"];
   if (piece.kind === "mushroom") return "Mushroom";
   if (piece.special === "bottle") return "Dressing Bottle";
   const special =
     piece.special === "julienne"
-      ? `Julienne, clears ${piece.axis === "row" ? "its row" : "its column"}`
+      ? `Julienne, clears ${
+          piece.axis === "row"
+            ? "its row"
+            : piece.axis === "col" || piece.axis === "column"
+              ? "its column"
+              : piece.axis === "diag-down"
+                ? "its down-right diagonal"
+                : "its up-right diagonal"
+        }`
       : piece.special === "burst"
         ? "Crouton Burst"
         : piece.special === "fish"
