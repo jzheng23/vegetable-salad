@@ -148,14 +148,23 @@ function brandBlock() {
 function topbarMarkup({ back = false } = {}) {
   return `
     <header class="topbar">
-      ${
-        back
-          ? `<button class="back-btn" type="button" data-action="home" aria-label="Back to level list">${icon("arrowLeft")}<span>Levels</span></button>`
-          : `<a class="back-btn mode-link" href="./hex.html" aria-label="Play the hex chapter, levels 25 to 49">${icon("arrowRight")}<span>Hex levels</span></a>`
-      }
+      ${back ? `<button class="back-btn" type="button" data-action="home" aria-label="Back to level list">${icon("arrowLeft")}<span>Levels</span></button>` : `<span class="topbar-spacer" aria-hidden="true"></span>`}
       ${brandBlock()}
       ${soundButtonMarkup()}
     </header>
+  `;
+}
+
+function modeSwitchMarkup(active) {
+  return `
+    <nav class="mode-switch" aria-label="Switch between square and hex mode">
+      <a class="mode-switch-option${active === "square" ? " is-active" : ""}" href="./index.html"${active === "square" ? ' aria-current="page"' : ""}>
+        <span>Square</span><span class="mode-switch-levels">1–24</span>
+      </a>
+      <a class="mode-switch-option${active === "hex" ? " is-active" : ""}" href="./hex.html"${active === "hex" ? ' aria-current="page"' : ""}>
+        <span>Hex</span><span class="mode-switch-levels">25–49</span>
+      </a>
+    </nav>
   `;
 }
 
@@ -225,6 +234,7 @@ function renderHome() {
             </div>
             <p class="level-progress" aria-live="polite">${completedCount} <span>/ ${TOTAL_LEVELS} complete</span></p>
           </div>
+          ${modeSwitchMarkup("square")}
           <div class="level-grid">${buttons}</div>
           <div class="levels-footer-row">
             <p class="levels-foot">Progress is saved on this device.</p>

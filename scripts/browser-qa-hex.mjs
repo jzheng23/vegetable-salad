@@ -200,8 +200,27 @@ try {
       heading: document.querySelector("#home-title")?.textContent.replace(/\\s+/g, " ").trim(),
       byline: document.querySelector(".hero-byline")?.textContent.replace(/\\s+/g, " ").trim(),
       blurb: document.querySelector(".mode-blurb")?.textContent.replace(/\\s+/g, " ").trim(),
-      squareLink: document.querySelector("a.mode-link")?.getAttribute("href"),
-      gridColumns: getComputedStyle(document.querySelector(".level-grid")).gridTemplateColumns.split(" ").length,
+      squareLink: document.querySelector('.levels-panel .mode-switch-option[href="./index.html"]')?.getAttribute("href"),
+      switchInLevelBoard: Boolean(document.querySelector(".levels-panel .mode-switch")),
+      topbarModeLink: Boolean(document.querySelector(".topbar a.mode-link")),
+      activeMode: document.querySelector(".mode-switch-option.is-active span:first-child")?.textContent.trim(),
+      switchRanges: [...document.querySelectorAll(".mode-switch-option .mode-switch-levels")].map((range) => range.textContent.trim()),
+      levelColumns: (() => {
+        const counts = {};
+        for (const button of buttons) {
+          const column = button.style.getPropertyValue("--hex-column");
+          counts[column] = (counts[column] ?? 0) + 1;
+        }
+        return Object.keys(counts).sort((a, b) => Number(a) - Number(b)).map((key) => counts[key]);
+      })(),
+      allHexButtons: buttons.every((button) => getComputedStyle(button).clipPath !== "none"),
+      readingOrder: buttons
+        .map((button) => {
+          const box = button.getBoundingClientRect();
+          return { id: Number(button.dataset.level), x: box.x + box.width / 2, y: box.y + box.height / 2 };
+        })
+        .sort((a, b) => Math.round(a.y / 8) - Math.round(b.y / 8) || a.x - b.x)
+        .map((entry) => entry.id),
       sw: document.documentElement.scrollWidth,
       iw: innerWidth
     };
@@ -221,12 +240,21 @@ try {
   assert.match(home.blurb, /Levels 25–49/);
   assert.match(home.blurb, /61-cell hex island/);
   assert.equal(home.squareLink, "./index.html");
-  assert.equal(home.gridColumns, 5);
+  assert.equal(home.switchInLevelBoard, true);
+  assert.equal(home.topbarModeLink, false);
+  assert.equal(home.activeMode, "Hex");
+  assert.deepEqual(home.switchRanges, ["1–24", "25–49"]);
+  assert.deepEqual(home.levelColumns, [1, 2, 3, 4, 5, 4, 3, 2, 1]);
+  assert.equal(home.allHexButtons, true);
+  assert.deepEqual(home.readingOrder, Array.from({ length: 25 }, (_, index) => index + 25));
   assert.ok(home.sw <= home.iw, "Hex home must not scroll horizontally.");
   await page.screenshot("artifacts/hex-qa-home-desktop.png");
-  record("Hex home shows levels 25-49 in a 5x5 picker", "only level 25 is open; byline, version v1.2.0, and timer are shared with square");
+  record(
+    "Hex home shows levels 25-49 as 25 hex buttons in nine hex columns",
+    "columns 1-2-3-4-5-4-3-2-1; reading order is 25 to 49; the Square/Hex mode switch sits inside the level board",
+  );
 
-  await page.evaluate(`document.querySelector("a.mode-link").click()`);
+  await page.evaluate(`document.querySelector('.levels-panel .mode-switch-option[href="./index.html"]').click()`);
   await page.waitFor(`location.pathname.endsWith("/index.html") || location.pathname === "/"`, 10000);
   await page.waitFor(`document.querySelectorAll(".level-btn").length === 24`, 10000);
   await page.sleep(300);
@@ -234,20 +262,30 @@ try {
     title: document.title,
     levels: document.querySelectorAll(".level-btn").length,
     open: [...document.querySelectorAll(".level-btn")].filter((button) => !button.disabled).map((button) => button.dataset.level),
-    hexLink: document.querySelector("a.mode-link")?.getAttribute("href"),
-    hexLinkText: document.querySelector("a.mode-link")?.textContent.replace(/\\s+/g, " ").trim(),
+    hexLink: document.querySelector('.levels-panel .mode-switch-option[href="./hex.html"]')?.getAttribute("href"),
+    hexLinkText: document.querySelector('.levels-panel .mode-switch-option[href="./hex.html"]')?.textContent.replace(/\\s+/g, " ").trim(),
+    switchInLevelBoard: Boolean(document.querySelector(".levels-panel .mode-switch")),
+    activeMode: document.querySelector(".mode-switch-option.is-active span:first-child")?.textContent.trim(),
+    topbarModeLink: Boolean(document.querySelector(".topbar a.mode-link")),
     rootClass: document.querySelector("#app").className
   })`);
   assert.equal(squareHome.title, "Vegetable Salad");
   assert.equal(squareHome.levels, 24);
   assert.deepEqual(squareHome.open, ["1"]);
   assert.equal(squareHome.hexLink, "./hex.html");
-  assert.match(squareHome.hexLinkText, /Hex levels/);
+  assert.match(squareHome.hexLinkText, /Hex/);
+  assert.match(squareHome.hexLinkText, /25–49/);
+  assert.equal(squareHome.switchInLevelBoard, true);
+  assert.equal(squareHome.activeMode, "Square");
+  assert.equal(squareHome.topbarModeLink, false);
   assert.doesNotMatch(squareHome.rootClass, /view-hex/);
-  await page.evaluate(`document.querySelector("a.mode-link").click()`);
+  await page.evaluate(`document.querySelector('.levels-panel .mode-switch-option[href="./hex.html"]').click()`);
   await page.waitFor(`location.pathname.endsWith("/hex.html")`, 10000);
   await page.waitFor(`document.querySelectorAll(".level-btn").length === 25`, 10000);
-  record("Both chapters link to each other from their home screens", "square still shows its 24 levels and only level 1 open");
+  record(
+    "The Square/Hex mode switch sits on the level board and navigates between chapters",
+    "square still shows its 24 levels and only level 1 open",
+  );
 
   // -----------------------------------------------------------------------
   // 2. Board geometry, selection highlight, rejection, valid move, keyboard
@@ -697,15 +735,31 @@ try {
   await page.viewport(390, 844, { mobile: true, touch: true });
   await fresh(`${BASE}/hex.html?seed=3`);
   await page.waitFor(`document.querySelectorAll(".level-btn").length === 25`, 10000);
-  const mobileHome = await page.evaluate(`({
-    sw: document.documentElement.scrollWidth,
-    iw: innerWidth,
-    levels: document.querySelectorAll(".level-btn").length,
-    gridColumns: getComputedStyle(document.querySelector(".level-grid")).gridTemplateColumns.split(" ").length
-  })`);
+  const mobileHome = await page.evaluate(`(() => {
+    const buttons = [...document.querySelectorAll(".level-btn")];
+    const counts = {};
+    for (const button of buttons) {
+      const column = button.style.getPropertyValue("--hex-column");
+      counts[column] = (counts[column] ?? 0) + 1;
+    }
+    const gridBox = document.querySelector(".level-grid").getBoundingClientRect();
+    const switchBox = document.querySelector(".mode-switch").getBoundingClientRect();
+    return {
+      sw: document.documentElement.scrollWidth,
+      iw: innerWidth,
+      levels: buttons.length,
+      columns: Object.keys(counts).sort((a, b) => Number(a) - Number(b)).map((key) => counts[key]),
+      allHexButtons: buttons.every((button) => getComputedStyle(button).clipPath !== "none"),
+      board: { left: Math.round(gridBox.left), right: Math.round(gridBox.right), width: Math.round(gridBox.width) },
+      switchInsideViewport: switchBox.left >= 0 && switchBox.right <= innerWidth
+    };
+  })()`);
   assert.ok(mobileHome.sw <= mobileHome.iw, "Phone home must not scroll horizontally.");
   assert.equal(mobileHome.levels, 25);
-  assert.equal(mobileHome.gridColumns, 5);
+  assert.deepEqual(mobileHome.columns, [1, 2, 3, 4, 5, 4, 3, 2, 1]);
+  assert.equal(mobileHome.allHexButtons, true);
+  assert.ok(mobileHome.board.left >= 0 && mobileHome.board.right <= mobileHome.iw, "The nine-column hex level board should fit the phone width.");
+  assert.equal(mobileHome.switchInsideViewport, true);
   await page.screenshot("artifacts/hex-qa-home-mobile.png");
   const mobileLevel = await page.evaluate(`(() => { const box = document.querySelector('.level-btn[data-level="25"]').getBoundingClientRect(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; })()`);
   await page.touchTap(mobileLevel.x, mobileLevel.y);
@@ -743,7 +797,10 @@ try {
   assert.equal(mobileAfter.selected, 0);
   assert.equal(mobileAfter.result, false);
   await page.screenshot("artifacts/hex-qa-play-mobile.png");
-  record("Touch tap-pair swaps work on the 390px hex layout", "5-column home grid, 61 tiles in view, no horizontal overflow");
+  record(
+    "Touch tap-pair swaps work on the 390px hex layout",
+    "nine-column 1-2-3-4-5-4-3-2-1 hex level board, mode switch inside it, 61 tiles in view, no horizontal overflow",
+  );
 
   // -----------------------------------------------------------------------
   // 7. Runtime audit

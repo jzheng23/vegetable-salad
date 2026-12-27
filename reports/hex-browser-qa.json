@@ -1,11 +1,11 @@
 {
   "checks": [
     {
-      "name": "Hex home shows levels 25-49 in a 5x5 picker",
-      "detail": "only level 25 is open; byline, version v1.2.0, and timer are shared with square"
+      "name": "Hex home shows levels 25-49 as 25 hex buttons in nine hex columns",
+      "detail": "columns 1-2-3-4-5-4-3-2-1; reading order is 25 to 49; the Square/Hex mode switch sits inside the level board"
     },
     {
-      "name": "Both chapters link to each other from their home screens",
+      "name": "The Square/Hex mode switch sits on the level board and navigates between chapters",
       "detail": "square still shows its 24 levels and only level 1 open"
     },
     {
@@ -54,7 +54,7 @@
     },
     {
       "name": "Touch tap-pair swaps work on the 390px hex layout",
-      "detail": "5-column home grid, 61 tiles in view, no horizontal overflow"
+      "detail": "nine-column 1-2-3-4-5-4-3-2-1 hex level board, mode switch inside it, 61 tiles in view, no horizontal overflow"
     },
     {
       "name": "Runtime audit is clean",

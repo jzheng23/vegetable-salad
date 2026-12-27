@@ -5,15 +5,6 @@
    swaps the board's grid geometry for the 61-cell radius-4 hex island.
    ========================================================================== */
 
-.view-hex .mode-link {
-  text-decoration: none;
-  justify-self: start;
-}
-
-.view-hex .mode-link .icon {
-  flex: none;
-}
-
 /* Home additions ---------------------------------------------------------- */
 
 .view-hex .mode-blurb {
@@ -43,13 +34,149 @@
   line-height: 1;
 }
 
+/* Hex level picker --------------------------------------------------------- */
+
+/* 25 hex buttons in nine staggered columns: 1, 2, 3, 4, 5, 4, 3, 2, 1. Levels
+   are placed in reading order (25 at the top, 49 at the bottom). */
 .view-hex .level-grid.is-hex-grid {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(9px, 1.2vw, 15px);
+  --hex-level-w: clamp(34px, calc((100vw - 82px) / 7), 56px);
+  --hex-level-h: calc(var(--hex-level-w) * 0.8660254038);
+  --hex-level-gap: clamp(3px, 0.5vw, 6px);
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: calc(7 * var(--hex-level-w));
+  max-width: 100%;
+  height: calc(5 * var(--hex-level-h) + 4 * var(--hex-level-gap));
+  margin: 0 auto;
+  padding: 0;
 }
 
 .view-hex .level-grid.is-hex-grid .level-btn {
-  border-radius: clamp(14px, 1.5vw, 19px);
+  position: absolute;
+  top: calc(50% + var(--hex-slot) * (var(--hex-level-h) + var(--hex-level-gap)));
+  left: calc(var(--hex-column) * var(--hex-level-w) * 0.75);
+  display: grid;
+  place-items: center;
+  width: var(--hex-level-w);
+  height: var(--hex-level-h);
+  aspect-ratio: auto;
+  margin-top: calc(var(--hex-level-h) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  -webkit-clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  isolation: isolate;
+  background: transparent;
+  color: var(--ink);
+  font-size: clamp(16px, 4.4vw, 24px);
+  line-height: 1;
+  box-shadow: none;
+}
+
+.view-hex .level-grid.is-hex-grid .level-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  -webkit-clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  background: linear-gradient(155deg, #fffdf6, #f8ecd8);
+  transition: background 160ms ease;
+}
+
+.view-hex .level-grid.is-hex-grid .level-number {
+  position: relative;
+  z-index: 1;
+}
+
+.view-hex .level-grid.is-hex-grid .level-badge {
+  top: 12%;
+  right: 20%;
+  z-index: 1;
+  width: clamp(12px, 3.4vw, 16px);
+  height: clamp(12px, 3.4vw, 16px);
+}
+
+.view-hex .level-grid.is-hex-grid .level-badge.level-next-dot {
+  top: 14%;
+  right: 22%;
+  width: clamp(7px, 1.7vw, 9px);
+  height: clamp(7px, 1.7vw, 9px);
+  box-shadow: 0 0 0 3px rgba(230, 172, 64, 0.16);
+}
+
+.view-hex .level-grid.is-hex-grid .level-check .icon {
+  width: clamp(8px, 2.4vw, 10px);
+  height: clamp(8px, 2.4vw, 10px);
+}
+
+.view-hex .level-grid.is-hex-grid .level-lock .icon {
+  width: clamp(9px, 2.6vw, 11px);
+  height: clamp(9px, 2.6vw, 11px);
+}
+
+.view-hex .level-grid.is-hex-grid .level-btn.is-open:hover {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 8px 8px rgba(39, 62, 39, 0.16));
+}
+
+.view-hex .level-grid.is-hex-grid .level-btn.is-open:hover::before {
+  background: linear-gradient(155deg, #fffefa, #fbf3e3);
+}
+
+.view-hex .level-grid.is-hex-grid .level-btn.is-complete {
+  background: transparent;
+  color: #fff8e8;
+  box-shadow: none;
+}
+
+.view-hex .level-grid.is-hex-grid .level-btn.is-complete::before {
+  background: linear-gradient(150deg, #3b765a, #2a5d44);
+}
+
+.view-hex .level-grid.is-hex-grid .level-btn.is-complete:hover {
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 9px 9px rgba(32, 71, 50, 0.2));
+}
+
+.view-hex .level-grid.is-hex-grid .level-btn.is-next {
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: none;
+  filter: drop-shadow(0 5px 7px rgba(126, 88, 31, 0.16));
+}
+
+.view-hex .level-grid.is-hex-grid .level-btn.is-next::before {
+  inset: 3px;
+  background: linear-gradient(155deg, #fffdf6, #fbf0d9);
+}
+
+.view-hex .level-grid.is-hex-grid .level-btn.is-next:hover {
+  border-color: transparent;
+  background: var(--gold);
+  box-shadow: none;
+  filter: drop-shadow(0 9px 9px rgba(126, 88, 31, 0.22));
+}
+
+.view-hex .level-grid.is-hex-grid .level-btn.is-locked {
+  background: transparent;
+  color: var(--ink-faint);
+  opacity: 0.64;
+  box-shadow: none;
+}
+
+.view-hex .level-grid.is-hex-grid .level-btn.is-locked::before {
+  background: linear-gradient(155deg, #f4eee1, #eae0ce);
+}
+
+.view-hex .level-grid.is-hex-grid .level-btn:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 2px rgba(230, 172, 64, 0.95)) drop-shadow(0 0 5px rgba(230, 172, 64, 0.6));
 }
 
 /* Play board geometry ----------------------------------------------------- */
@@ -359,25 +486,9 @@
     font-size: 11px;
   }
 
-  .view-hex .level-grid.is-hex-grid {
-    gap: 8px;
-  }
-
-  .view-hex .level-grid.is-hex-grid .level-btn {
-    font-size: 23px;
-    border-radius: 16px;
-  }
 }
 
 @media (max-width: 380px) {
-  .view-hex .level-grid.is-hex-grid {
-    gap: 6px;
-  }
-
-  .view-hex .level-grid.is-hex-grid .level-btn {
-    font-size: 21px;
-  }
-
   .view-hex .mode-blurb {
     max-width: 280px;
     font-size: 10.5px;
@@ -388,7 +499,9 @@
   .view-hex .tile,
   .view-hex .tile-inner,
   .view-hex .dressing-overlay,
-  .view-hex .wrap-overlay {
+  .view-hex .wrap-overlay,
+  .view-hex .level-btn,
+  .view-hex .level-btn::before {
     transition: none !important;
   }
 }

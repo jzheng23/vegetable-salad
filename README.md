@@ -11,7 +11,7 @@ Both chapters use the same match rules, specials, dressing, Lettuce Wraps, mushr
 
 | Square chapter | Hex chapter |
 | --- | --- |
-| ![Square home](screenshots/home-desktop.png) | ![Hex board with six neighbors highlighted](screenshots/hex-play-selected.png) |
+| ![Square home with the Square/Hex mode switch on the level board](screenshots/home-desktop.png) | ![Hex home with the hex-shaped level board and Square/Hex switch](screenshots/hex-home-desktop.png) |
 
 ## Play
 
@@ -27,7 +27,7 @@ npm start
 - Square: <http://127.0.0.1:4173/>
 - Hex: <http://127.0.0.1:4173/hex.html>
 
-Each home screen links to the other chapter. For a phone on the same Wi-Fi, start the server with `$env:HOST='0.0.0.0'; node server.mjs` and open `http://<this-computer-ip>:4173/hex.html`.
+Use the **Square / Hex** switch on either level board to change chapters. The hex picker is itself a grid of hex-shaped levels in nine columns: **1, 2, 3, 4, 5, 4, 3, 2, 1**. For a phone on the same Wi-Fi, start the server with `$env:HOST='0.0.0.0'; node server.mjs` and open `http://<this-computer-ip>:4173/hex.html`.
 
 ## How to play
 

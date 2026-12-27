@@ -176,16 +176,54 @@ function brandBlock() {
 function topbarMarkup({ back = false } = {}) {
   return `
     <header class="topbar">
-      ${
-        back
-          ? `<button class="back-btn" type="button" data-action="home" aria-label="Back to the hex level list">${icon("arrowLeft")}<span>Levels</span></button>`
-          : `<a class="back-btn mode-link" href="./index.html" aria-label="Go to the original square levels 1 to 24">${icon("arrowLeft")}<span>Square levels</span></a>`
-      }
+      ${back ? `<button class="back-btn" type="button" data-action="home" aria-label="Back to the hex level list">${icon("arrowLeft")}<span>Levels</span></button>` : `<span class="topbar-spacer" aria-hidden="true"></span>`}
       ${brandBlock()}
       ${soundButtonMarkup()}
     </header>
   `;
 }
+
+function modeSwitchMarkup(active) {
+  return `
+    <nav class="mode-switch" aria-label="Switch between square and hex mode">
+      <a class="mode-switch-option${active === "square" ? " is-active" : ""}" href="./index.html"${active === "square" ? ' aria-current="page"' : ""}>
+        <span>Square</span><span class="mode-switch-levels">1–24</span>
+      </a>
+      <a class="mode-switch-option${active === "hex" ? " is-active" : ""}" href="./hex.html"${active === "hex" ? ' aria-current="page"' : ""}>
+        <span>Hex</span><span class="mode-switch-levels">25–49</span>
+      </a>
+    </nav>
+  `;
+}
+
+/**
+ * Lay the 25 hex levels out as a hex-shaped board. Reading top to bottom, the
+ * nine visual rows have 1, 2, 3, 4, 5, 4, 3, 2, 1 buttons and levels run in
+ * order from 25 to 49. The result is nine columns with that same 1-2-3-4-5-4-3-2-1
+ * count, staggered so every button is a hex in a honeycomb.
+ */
+function buildHexLevelLayout() {
+  const rowLengths = [1, 2, 3, 4, 5, 4, 3, 2, 1];
+  const columns = Array.from({ length: 9 }, () => []);
+  let levelIndex = 0;
+  for (const length of rowLengths) {
+    const firstColumn = 4 - (length - 1);
+    const lastColumn = 4 + (length - 1);
+    for (let column = firstColumn; column <= lastColumn; column += 2) {
+      columns[column].push(levelIndex);
+      levelIndex += 1;
+    }
+  }
+  const layout = Array.from({ length: 25 }, () => ({ column: 0, slot: 0 }));
+  columns.forEach((indices, column) => {
+    indices.forEach((index, row) => {
+      layout[index] = { column, slot: row - (indices.length - 1) / 2 };
+    });
+  });
+  return layout;
+}
+
+const HEX_LEVEL_LAYOUT = buildHexLevelLayout();
 
 // ---------------------------------------------------------------------------
 // Home / level picker
@@ -207,7 +245,8 @@ function renderHome() {
   const next = nextUnfinishedLevelInRange(appState.save, HEX_FIRST_LEVEL, HEX_LAST_LEVEL);
   const allUnlocked = Boolean(appState.save.unlockAll);
   const timerSummary = appState.save.timerEnabled ? formatClock(appState.save.timerLimitSeconds) : "Off";
-  const buttons = LEVELS.map((level) => {
+  const buttons = LEVELS.map((level, index) => {
+    const position = HEX_LEVEL_LAYOUT[index];
     const complete = isLevelComplete(appState.save, level.id);
     const unlocked = isLevelUnlocked(appState.save, level.id);
     const isNext = next === level.id;
@@ -226,7 +265,7 @@ function renderHome() {
           ? `<span class="level-badge level-next-dot" aria-hidden="true"></span>`
           : ""
         : `<span class="level-badge level-lock">${icon("lock")}</span>`;
-    return `<button class="${classes}" type="button" data-action="start-level" data-level="${level.id}" aria-label="${label}" ${unlocked ? "" : "disabled"}>
+    return `<button class="${classes}" type="button" data-action="start-level" data-level="${level.id}" style="--hex-column:${position.column};--hex-slot:${position.slot}" aria-label="${label}" ${unlocked ? "" : "disabled"}>
       <span class="level-number">${String(level.id).padStart(2, "0")}</span>
       ${badge}
     </button>`;
@@ -254,7 +293,8 @@ function renderHome() {
             </div>
             <p class="level-progress" aria-live="polite">${completedCount} <span>/ ${HEX_LEVEL_COUNT} complete</span></p>
           </div>
-          <div class="level-grid is-hex-grid">${buttons}</div>
+          ${modeSwitchMarkup("hex")}
+          <div class="level-grid is-hex-grid" role="group" aria-label="Hex level board, levels 25 to 49">${buttons}</div>
           <div class="levels-footer-row">
             <p class="levels-foot">Progress is saved on this device.</p>
             <div class="levels-quick-settings">
