@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f2ebda" />
+    <meta
+      name="description"
+      content="A one-level playtest of Vegetable Salad on a true six-sided hex board."
+    />
+    <title>Hex Playtest · Vegetable Salad</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="stylesheet" href="./src/hex/hex.css?v=0.1" />
+  </head>
+  <body>
+    <div id="hex-app" class="hex-app">
+      <div class="hex-shell">
+        <header class="hex-topbar">
+          <a class="hex-back" href="./index.html" aria-label="Back to the square game">
+            <span data-hex-back-icon aria-hidden="true"></span>
+            <span class="hex-back-label">Square game</span>
+          </a>
+          <div class="hex-brand">
+            <span data-hex-brand aria-hidden="true"></span>
+            <span class="hex-brand-name">Vegetable Salad</span>
+            <span class="hex-brand-badge">Hex playtest</span>
+          </div>
+          <span class="hex-topbar-spacer" aria-hidden="true"></span>
+        </header>
+
+        <main class="hex-layout">
+          <section class="hex-intro" aria-labelledby="hex-title">
+            <p class="eyebrow">A second board · one level</p>
+            <h1 id="hex-title">Hex <em>playtest</em></h1>
+            <p class="hex-sub">
+              A true six-sided grid with six neighbors and three ways to match. Swap two neighboring hexes and line up three.
+            </p>
+          </section>
+
+          <section class="hex-hud" aria-label="Playtest status">
+            <div class="hex-goal-card">
+              <div class="hex-goal-top">
+                <span class="hex-goal-icon" data-hex-goal-icon aria-hidden="true"></span>
+                <div class="hex-goal-copy">
+                  <span class="hex-small-label">Goal</span>
+                  <strong>Fresh score</strong>
+                </div>
+                <span class="hex-goal-value">
+                  <strong data-hex-goal-current>0</strong>
+                  <span>/ <span data-hex-target>15,000</span></span>
+                </span>
+              </div>
+              <div class="hex-goal-bar" aria-hidden="true"><i data-hex-goal-bar></i></div>
+            </div>
+            <div class="hex-stats">
+              <div class="hex-stat">
+                <span class="hex-small-label">Moves left</span>
+                <strong data-hex-moves>18</strong>
+              </div>
+              <div class="hex-stat is-score">
+                <span class="hex-small-label">Score</span>
+                <strong data-hex-score>0</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="hex-board-area" aria-label="Puzzle board">
+            <div class="hex-board-frame">
+              <div
+                class="hex-board"
+                id="hex-board"
+                role="group"
+                aria-label="Hex puzzle board"
+                aria-busy="false"
+              ></div>
+            </div>
+            <p class="hex-board-help">Tap one hex, then one of its six highlighted neighbors.</p>
+            <div class="hex-actions">
+              <button class="hex-btn hex-btn-primary" type="button" data-hex-action="hint">
+                <span data-hex-hint-icon aria-hidden="true"></span>
+                Hint
+              </button>
+              <button class="hex-btn" type="button" data-hex-action="new">
+                <span data-hex-new-icon aria-hidden="true"></span>
+                New board
+              </button>
+            </div>
+            <p class="hex-status" id="hex-message" role="status">Tap two neighboring hexes to swap.</p>
+          </section>
+
+          <aside class="hex-guide" aria-label="How this playtest works">
+            <p class="eyebrow">Six neighbors, three axes</p>
+            <ul class="hex-points">
+              <li>
+                <span class="hex-point-number">6</span>
+                <div>
+                  <strong>Neighbors</strong>
+                  <p>Selecting a hex highlights every cell it can swap with.</p>
+                </div>
+              </li>
+              <li>
+                <span class="hex-point-number">3</span>
+                <div>
+                  <strong>Match directions</strong>
+                  <p>Straight down, up-right, or down-right.</p>
+                </div>
+              </li>
+              <li>
+                <span class="hex-point-number">1</span>
+                <div>
+                  <strong>One level</strong>
+                  <p>No specials or blockers yet. Just match, fall, and cascade.</p>
+                </div>
+              </li>
+            </ul>
+            <p class="hex-note">
+              This is an isolated playtest. The square game, its 24 levels, and its progress are untouched.
+            </p>
+          </aside>
+        </main>
+
+        <footer class="hex-footer">Vegetable Salad · Hex playtest by Jian Zheng</footer>
+      </div>
+    </div>
+    <div id="hex-overlay-root"></div>
+    <script type="module" src="./src/hex/main.js?v=0.1"></script>
+  </body>
+</html>
