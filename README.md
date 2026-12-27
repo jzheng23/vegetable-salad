@@ -15,7 +15,7 @@ Both chapters use the same match rules, specials, dressing, Lettuce Wraps, mushr
 
 ## Play
 
-**Online:** <https://jzheng23.github.io/vegetable-salad/> — the public site currently serves the square-only release. The hex page is available at `/hex.html` once this branch is deployed.
+**Online:** [Square chapter](https://jzheng23.github.io/vegetable-salad/) · [Hex chapter](https://jzheng23.github.io/vegetable-salad/hex.html)
 
 Run locally with **Node.js 20+** (no dependencies or build step):
 
