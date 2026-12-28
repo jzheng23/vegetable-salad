@@ -124,7 +124,10 @@ function findSpecialMove(level, maxSeeds = 120) {
       const result = sim.attemptSwap(move.a, move.b);
       const firstClear = result.events.find((event) => event.type === "clear");
       if (result.valid && result.outcome === "playing" && firstClear?.createdCount > 0) {
-        return { seed, move, after: sim, created: firstClear.created };
+        const created = firstClear.created[0];
+        if (sim.board[created.r][created.c]?.special === created.piece.special) {
+          return { seed, move, after: sim, created: firstClear.created };
+        }
       }
     }
   }
@@ -393,9 +396,20 @@ try {
 
   // A valid move updates HUD, score, and overlay layers consistently.
   const validGame = freshEngine(introLevel, 3);
-  const validMove = validGame.getValidMoves()[0];
-  const validAfter = validGame.clone();
-  const validResult = validAfter.attemptSwap(validMove.a, validMove.b);
+  let validMove = null;
+  let validAfter = null;
+  let validResult = null;
+  for (const move of validGame.getValidMoves()) {
+    const sim = validGame.clone();
+    const result = sim.attemptSwap(move.a, move.b);
+    if (result.valid && result.outcome === "playing") {
+      validMove = move;
+      validAfter = sim;
+      validResult = result;
+      break;
+    }
+  }
+  assert.ok(validMove, "fixture should have a non-winning first move");
   assert.equal(validResult.valid, true);
   assert.equal(validResult.outcome, "playing");
   await clickCell(validMove.a.r, validMove.a.c);
@@ -413,7 +427,6 @@ try {
     busy: document.querySelector(".board").getAttribute("aria-busy")
   })`);
   assert.equal(validUi.moves, String(validAfter.movesLeft));
-  assert.equal(validUi.moves, "19");
   assert.equal(validUi.score, validAfter.score.toLocaleString("en-US"));
   assert.equal(validUi.goalCurrent, validAfter.score.toLocaleString("en-US"));
   assert.equal(validUi.tiles, 61);
@@ -453,33 +466,46 @@ try {
   // 3. Specials and the shared feedback animations
   // -----------------------------------------------------------------------
   const specialMove = findSpecialMove(introLevel);
+  const specialKind = specialMove.created[0].piece.special;
+  const specialAt = { r: specialMove.created[0].r, c: specialMove.created[0].c };
+  const specialLabel = { julienne: /Julienne/, burst: /Crouton Burst/, bottle: /Dressing Bottle/ }[specialKind];
+  assert.ok(specialLabel, `unexpected hex special: ${specialKind}`);
+  assert.notEqual(specialKind, "fish");
   await fresh(`${BASE}/hex.html?seed=${specialMove.seed}`);
   await openLevel(25);
   const specialPlay = await playMove(specialMove.move.a, specialMove.move.b, { poll: true });
   const specialUi = await page.evaluate(`({
     moves: document.querySelector('[data-hud="moves"]').textContent,
     score: document.querySelector('[data-hud="score"]').textContent,
-    fishCount: document.querySelectorAll(".tile.special-fish").length,
-    fish: [...document.querySelectorAll(".tile.special-fish")].map((tile) => ({
+    specialCount: document.querySelectorAll(".tile.special-${specialKind}").length,
+    specialTiles: [...document.querySelectorAll(".tile.special-${specialKind}")].map((tile) => ({
       r: tile.dataset.r,
       c: tile.dataset.c,
       label: tile.getAttribute("aria-label")
     })),
+    fishCount: document.querySelectorAll(".tile.special-fish").length,
     result: Boolean(document.querySelector(".result-overlay")),
     tiles: document.querySelectorAll(".tile").length
   })`);
   assert.equal(specialUi.moves, String(specialMove.after.movesLeft));
   assert.equal(specialUi.score, specialMove.after.score.toLocaleString("en-US"));
-  assert.equal(specialUi.fishCount, 1);
-  assert.deepEqual({ r: specialUi.fish[0].r, c: specialUi.fish[0].c }, { r: "2", c: "3" });
-  assert.match(specialUi.fish[0].label, /Snap Pea/);
+  assert.equal(specialUi.fishCount, 0, "the hex chapter should not create Snap Pea tiles");
+  assert.ok(specialUi.specialCount >= 1, `expected a ${specialKind} tile on the board`);
+  const specialTile = specialUi.specialTiles.find(
+    (tile) => tile.r === String(specialAt.r) && tile.c === String(specialAt.c),
+  );
+  assert.ok(specialTile, `expected the created ${specialKind} at ${specialAt.r},${specialAt.c}`);
+  assert.match(specialTile.label, specialLabel);
   assert.equal(specialUi.result, false);
   assert.equal(specialUi.tiles, 61);
   for (const flag of ["matched", "clearing", "falling", "crumbs", "floating", "created"]) {
     assert.ok(specialPlay.flags.includes(flag), `expected to observe ${flag} feedback, saw ${specialPlay.flags.join(", ")}`);
   }
-  await page.screenshot("artifacts/hex-qa-special-fish.png");
-  record("A hex move creates a Snap Pea and plays the square game's feedback states", `observed ${specialPlay.flags.join(", ")}`);
+  await page.screenshot("artifacts/hex-qa-special.png");
+  record(
+    `A hex move creates a ${specialKind} and plays the shared feedback states`,
+    `${specialTile.label}; no Snap Pea in hex; observed ${specialPlay.flags.join(", ")}`,
+  );
 
   // -----------------------------------------------------------------------
   // 4. Drag, win dialog, save, next level, and reload persistence
@@ -580,9 +606,14 @@ try {
     "up, upper-right, lower-right, down, lower-left, and upper-left; diagonal leans use both axes and every hint lands on the intended neighbor",
   );
 
-  await fresh(`${BASE}/hex.html?seed=3`);
+  const winningFixture = { seed: 1, from: { r: 5, c: 5 }, to: { r: 6, c: 4 } };
+  const winningAfter = freshEngine(introLevel, winningFixture.seed);
+  const winningResult = winningAfter.attemptSwap(winningFixture.from, winningFixture.to);
+  assert.equal(winningResult.valid, true);
+  assert.equal(winningResult.outcome, "won");
+  await fresh(`${BASE}/hex.html?seed=${winningFixture.seed}`);
   await openLevel(25);
-  const winningPlay = await playMove({ r: 5, c: 8 }, { r: 6, c: 8 }, { poll: true });
+  const winningPlay = await playMove(winningFixture.from, winningFixture.to, { poll: true });
   await page.waitFor(`document.querySelector(".result-overlay") !== null`, 10000);
   await page.sleep(400);
   const winUi = await page.evaluate(`({
@@ -596,9 +627,9 @@ try {
     tiles: document.querySelectorAll(".tile").length
   })`);
   assert.equal(winUi.title, "Level complete");
-  assert.equal(winUi.message, "Goal complete with 19 moves to spare.");
+  assert.equal(winUi.message, `Goal complete with ${winningAfter.movesLeft} moves to spare.`);
   assert.equal(winUi.eyebrow, "Level 25");
-  assert.equal(winUi.score, "21,500");
+  assert.equal(winUi.score, winningAfter.score.toLocaleString("en-US"));
   assert.equal(winUi.primary, "Next level");
   assert.deepEqual(winUi.secondary, ["Replay", "Levels"]);
   assert.deepEqual(winUi.saved.completed, [25]);
@@ -777,8 +808,21 @@ try {
   assert.equal(mobileBoard.tiles, 61);
   assert.ok(mobileBoard.sw <= mobileBoard.iw, "Phone play view must not scroll horizontally.");
   assert.ok(mobileBoard.board.x >= 0 && mobileBoard.board.x + mobileBoard.board.w <= mobileBoard.iw, "The whole hex board should fit the phone width.");
-  const touchA = await center(0, 3);
-  const touchB = await center(1, 3);
+  const touchGame = freshEngine(introLevel, 3);
+  let touchMove = null;
+  let touchAfter = null;
+  for (const move of touchGame.getValidMoves()) {
+    const sim = touchGame.clone();
+    const result = sim.attemptSwap(move.a, move.b);
+    if (result.valid && result.outcome === "playing") {
+      touchMove = move;
+      touchAfter = sim;
+      break;
+    }
+  }
+  assert.ok(touchMove, "fixture should have a non-winning touch move");
+  const touchA = await center(touchMove.a.r, touchMove.a.c);
+  const touchB = await center(touchMove.b.r, touchMove.b.c);
   await page.touchTap(touchA.x, touchA.y);
   await page.sleep(160);
   assert.equal(await page.evaluate(`document.querySelectorAll(".tile.is-selected").length`), 1);
@@ -791,8 +835,8 @@ try {
     selected: document.querySelectorAll(".tile.is-selected").length,
     result: Boolean(document.querySelector(".result-overlay"))
   })`);
-  assert.equal(mobileAfter.moves, "19");
-  assert.equal(mobileAfter.score, "850");
+  assert.equal(mobileAfter.moves, String(touchAfter.movesLeft));
+  assert.equal(mobileAfter.score, touchAfter.score.toLocaleString("en-US"));
   assert.equal(mobileAfter.tiles, 61);
   assert.equal(mobileAfter.selected, 0);
   assert.equal(mobileAfter.result, false);

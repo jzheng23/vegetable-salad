@@ -22,7 +22,6 @@ import { LEVELS } from "../src/hex/levels.js";
 import {
   assertStable,
   cellKeys,
-  cleanSpec,
   colorCells,
   countVegColor,
   fixtureSpec,
@@ -228,22 +227,8 @@ test("a Crouton Burst matched in a line clears its radius-1 hex neighbourhood", 
   assert.deepEqual(keysOf(wave.clear.removed), keysOf(expected));
 });
 
-test("special creation on hex lines: rhombus fish, Julienne directions, bottle, and burst", () => {
+test("special creation on hex lines: Julienne directions, bottle, and burst", () => {
   const cases = [
-    {
-      name: "a pure rhombus makes a Snap Pea",
-      seed: 4,
-      mutate(board) {
-        board[4][4] = 1;
-        board[4][5] = 1;
-        board[3][5] = 1;
-        board[4][6] = 1;
-      },
-      special: "fish",
-      axis: null,
-      pivots: [[4, 4], [4, 5], [3, 5], [4, 6]],
-      cleared: 3,
-    },
     {
       name: "four in a column makes a column Julienne",
       seed: 4,
@@ -332,44 +317,38 @@ test("special creation on hex lines: rhombus fish, Julienne directions, bottle, 
   }
 });
 
-test("Snap Pea creation clears three of the rhombus and leaves the pea behind", () => {
-  const spec = fixtureSpec(4, (board) => {
+test("hex mode has no Snap Pea: rhombi are not matches and fish specials are rejected", () => {
+  const rhombus = fixtureSpec(4, (board) => {
     board[4][4] = 1;
     board[4][5] = 1;
     board[3][5] = 1;
     board[4][6] = 1;
   });
-  const game = new SaladGame(testLevel(), { seed: 10, boardSpec: spec });
-  const group = game.findMatchGroups()[0];
-  assert.equal(group.runs.length, 0);
-  assert.equal(group.squares.length, 1);
-  assert.equal(group.special, "fish");
-  assert.equal(group.axis, null);
-  const wave = game._resolveWave(null, 1);
-  assert.equal(wave.clear.createdCount, 1);
-  assert.equal(wave.clear.clearedCount, 3);
-  const created = wave.clear.created[0];
-  assert.equal(created.piece.special, "fish");
-  assert.equal(created.piece.veg, 1);
-  assert.ok([[4, 4], [4, 5], [3, 5], [4, 6]].some(([r, c]) => r === created.r && c === created.c));
-  assert.equal(game.board[created.r][created.c].id, created.id);
-});
+  const game = new SaladGame(testLevel(), { seed: 10, boardSpec: rhombus });
+  assert.equal(game.findMatchGroups().length, 0, "a rhombus without a straight-line match should not clear");
+  assert.equal(game._resolveWave(null, 1).changed, false);
 
-test("a swap that completes a hex rhombus is a valid move and creates a Snap Pea", () => {
-  const spec = fixtureSpec(1, (board) => {
+  const completingSwap = fixtureSpec(1, (board) => {
     board[0][3] = 2;
     board[0][4] = 2;
     board[0][5] = 2;
   });
-  const game = new SaladGame(testLevel(), { seed: 5, boardSpec: spec });
-  assert.equal(game.findMatchGroups().length, 0, "the rhombus does not exist until the swap");
-  assert.equal(game.canSwap({ r: 1, c: 4 }, { r: 2, c: 4 }), true);
-  const result = game.attemptSwap({ r: 1, c: 4 }, { r: 2, c: 4 });
-  assert.equal(result.valid, true);
-  const firstClear = result.events.find((event) => event.type === "clear");
-  assert.equal(firstClear.createdCount, 1);
-  assert.equal(firstClear.created[0].piece.special, "fish");
-  assert.deepEqual({ r: firstClear.created[0].r, c: firstClear.created[0].c }, { r: 0, c: 3 });
+  const swapGame = new SaladGame(testLevel(), { seed: 5, boardSpec: completingSwap });
+  assert.equal(swapGame.canSwap({ r: 1, c: 4 }, { r: 2, c: 4 }), false, "completing only a rhombus is not a legal hex swap");
+  const rejected = swapGame.attemptSwap({ r: 1, c: 4 }, { r: 2, c: 4 });
+  assert.equal(rejected.valid, false);
+  assert.equal(rejected.reason, "no-match");
+
+  assert.throws(
+    () =>
+      new SaladGame(testLevel(), {
+        seed: 5,
+        boardSpec: fixtureSpec(1, (board) => {
+          board[4][4] = { veg: board[4][4], special: "fish" };
+        }),
+      }),
+    /Unknown special "fish"/,
+  );
 });
 
 test("Dressing Bottle + regular vegetable clears every piece of that vegetable", () => {
@@ -387,83 +366,6 @@ test("Dressing Bottle + regular vegetable clears every piece of that vegetable",
   assert.equal(firstClear.clearedCount, expected + 1, "vegetables of that colour plus the consumed bottle");
   assert.ok(firstClear.removed.some((entry) => entry.id === bottleId));
   assert.equal(firstClear.createdCount, 0);
-});
-
-test("Snap Pea swaps with a neighbor and eats a target without consuming the neighbor", () => {
-  const base = cleanSpec(1);
-  const fishCell = { r: 4, c: 4 };
-  const partnerCell = hexNeighbors(fishCell.r, fishCell.c).find((cell) => base[cell.r][cell.c] !== base[fishCell.r][fishCell.c]);
-  assert.ok(partnerCell, "fixture should have a differently coloured neighbor");
-  const spec = fixtureSpec(1, (board) => {
-    board[fishCell.r][fishCell.c] = { veg: board[fishCell.r][fishCell.c], special: "fish" };
-  });
-  const level = testLevel({
-    goals: ["dressing"],
-    moves: 20,
-    dressing: [
-      [2, 2, 2],
-      [2, 6, 1],
-    ],
-  });
-  delete level.target;
-  const game = new SaladGame(level, { seed: 5, boardSpec: spec });
-  const fishId = game.board[fishCell.r][fishCell.c].id;
-  const partnerId = game.board[partnerCell.r][partnerCell.c].id;
-  assert.equal(game.findMatchGroups().length, 0);
-  assert.equal(game.canSwap(fishCell, partnerCell), true);
-  const result = game.attemptSwap(fishCell, partnerCell);
-  assert.equal(result.valid, true);
-  const firstClear = result.events.find((event) => event.type === "clear");
-  assert.equal(firstClear.removed.filter((entry) => entry.id === fishId).length, 1);
-  assert.equal(firstClear.removed.some((entry) => entry.id === partnerId), false, "the partner vegetable is not consumed");
-  assert.equal(firstClear.createdCount, 0);
-  assert.equal(firstClear.clearedCount, 2, "the pea and the eaten dressed vegetable");
-  assert.deepEqual(firstClear.dressingHits.find((hit) => hit.r === 2 && hit.c === 2), { r: 2, c: 2, left: 1 });
-  assert.equal(game.board[fishCell.r][fishCell.c].id, partnerId, "the partner takes the pea's old cell");
-  let fishRemaining = false;
-  for (const row of game.board) for (const piece of row) if (piece?.special === "fish") fishRemaining = true;
-  assert.equal(fishRemaining, false);
-});
-
-test("Snap Pea peels a Lettuce Wrap when no special or goal tile is available", () => {
-  const spec = fixtureSpec(1, (board) => {
-    board[4][4] = { veg: board[4][4], special: "fish" };
-  });
-  const level = testLevel({ moves: 20, wraps: [[2, 2, 2]] });
-  const game = new SaladGame(level, { seed: 5, boardSpec: spec });
-  assert.equal(game.findMatchGroups().length, 0);
-  const result = game.attemptSwap({ r: 4, c: 4 }, { r: 4, c: 5 });
-  assert.equal(result.valid, true);
-  const firstClear = result.events.find((event) => event.type === "clear");
-  assert.deepEqual(firstClear.wrapHits.find((hit) => hit.r === 2 && hit.c === 2), { r: 2, c: 2, left: 1 });
-});
-
-test("two Snap Peas can be swapped together and each eats a target", () => {
-  const spec = fixtureSpec(1, (board) => {
-    board[4][4] = { veg: board[4][4], special: "fish" };
-    board[4][5] = { veg: board[4][5], special: "fish" };
-  });
-  const level = testLevel({
-    moves: 20,
-    goals: ["dressing"],
-    dressing: [
-      [2, 2, 1],
-      [2, 6, 1],
-    ],
-  });
-  delete level.target;
-  const game = new SaladGame(level, { seed: 5, boardSpec: spec });
-  const fishIds = [game.board[4][4].id, game.board[4][5].id];
-  assert.equal(game.findMatchGroups().length, 0);
-  const result = game.attemptSwap({ r: 4, c: 4 }, { r: 4, c: 5 });
-  assert.equal(result.valid, true);
-  const firstClear = result.events.find((event) => event.type === "clear");
-  for (const id of fishIds) assert.equal(firstClear.removed.filter((entry) => entry.id === id).length, 1);
-  assert.equal(game.dressing[2][2], 0);
-  assert.equal(game.dressing[2][6], 0);
-  let fishRemaining = false;
-  for (const row of game.board) for (const piece of row) if (piece?.special === "fish") fishRemaining = true;
-  assert.equal(fishRemaining, false);
 });
 
 test("Dressing Bottle + a colour special becomes a Dressing Swirl", () => {

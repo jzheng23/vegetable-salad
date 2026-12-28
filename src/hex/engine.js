@@ -20,7 +20,6 @@ export const SPECIAL_NAMES = {
   julienne: "Julienne",
   burst: "Crouton Burst",
   bottle: "Dressing Bottle",
-  fish: "Snap Pea",
 };
 
 export const GOAL_LABELS = {
@@ -29,20 +28,7 @@ export const GOAL_LABELS = {
   mushrooms: "Picnic pickup",
 };
 
-const SPECIALS = new Set(["julienne", "burst", "bottle", "fish"]);
-const AXIAL_DIRECTIONS = [
-  { q: 1, r: 0 },
-  { q: 1, r: -1 },
-  { q: 0, r: -1 },
-  { q: -1, r: 0 },
-  { q: -1, r: 1 },
-  { q: 0, r: 1 },
-];
-const RHOMBUS_DIRECTION_PAIRS = [
-  [AXIAL_DIRECTIONS[0], AXIAL_DIRECTIONS[1]],
-  [AXIAL_DIRECTIONS[1], AXIAL_DIRECTIONS[2]],
-  [AXIAL_DIRECTIONS[2], AXIAL_DIRECTIONS[3]],
-];
+const SPECIALS = new Set(["julienne", "burst", "bottle"]);
 export const JULIENNE_AXES = ["column", "diag-down", "diag-up"];
 
 const keyOf = (r, c) => `${r},${c}`;
@@ -110,12 +96,6 @@ export function hexNeighbors(r, c) {
 
 export function hexAdjacent(a, b) {
   return hexNeighbors(a.r, a.c).some((neighbor) => neighbor.r === b.r && neighbor.c === b.c);
-}
-
-function axialToCell(q, r) {
-  const c = q + HEX_RADIUS;
-  const row = r + Math.floor(c / 2) + Math.floor(HEX_RADIUS / 2);
-  return hexCellExists(row, c) ? { r: row, c } : null;
 }
 
 function lineKey(axis, axial) {
@@ -415,13 +395,6 @@ export class SaladGame {
     return false;
   }
 
-  /** A solid four-cell rhombus is the hex counterpart of the 2x2 Snap Pea shape. */
-  _hasRhombusAt(r, c) {
-    return this._findRhombi().some((rhombus) =>
-      rhombus.cells.some((cell) => cell.r === r && cell.c === c),
-    );
-  }
-
   _findRuns() {
     const lines = new Map();
     const add = (axis, lineKeyValue, order, r, c, color) => {
@@ -475,58 +448,13 @@ export class SaladGame {
     return runs;
   }
 
-  _findRhombi() {
-    const rhombi = [];
-    const seen = new Set();
-    for (const origin of HEX_CELLS) {
-      const originPiece = this.board[origin.r][origin.c];
-      if (!this._isVeg(originPiece) || originPiece.veg === null) continue;
-      const originAxial = hexAxial(origin.r, origin.c);
-      for (const [first, second] of RHOMBUS_DIRECTION_PAIRS) {
-        const cells = [];
-        const offsets = [
-          [0, 0],
-          [first.q, first.r],
-          [second.q, second.r],
-          [first.q + second.q, first.r + second.r],
-        ];
-        for (const [dq, dr] of offsets) {
-          const cell = axialToCell(originAxial.q + dq, originAxial.r + dr);
-          if (!cell) {
-            cells.length = 0;
-            break;
-          }
-          cells.push(cell);
-        }
-        if (cells.length !== 4) continue;
-        if (
-          !cells.every((cell) => {
-            const piece = this.board[cell.r][cell.c];
-            return this._isVeg(piece) && piece.veg === originPiece.veg;
-          })
-        ) {
-          continue;
-        }
-        const signature = cells
-          .map((cell) => keyOf(cell.r, cell.c))
-          .sort()
-          .join("|");
-        if (seen.has(signature)) continue;
-        seen.add(signature);
-        rhombi.push({ veg: originPiece.veg, cells });
-      }
-    }
-    return rhombi;
-  }
-
-  _classifyGroup(runs, squares) {
+  _classifyGroup(runs) {
     const longest = runs.length > 0 ? Math.max(...runs.map((run) => run.cells.length)) : 0;
     if (longest >= 5) return { special: "bottle", axis: null };
     const axes = new Set(runs.map((run) => run.dir));
     if (axes.size >= 2) return { special: "burst", axis: null };
     const four = runs.find((run) => run.cells.length === 4);
     if (four) return { special: "julienne", axis: four.dir };
-    if (squares.length > 0) return { special: "fish", axis: null };
     return null;
   }
 
@@ -536,17 +464,6 @@ export class SaladGame {
       return this._isVeg(piece) && piece.special === null;
     });
     if (basics.length === 0) return null;
-
-    if (special === "fish") {
-      for (const square of group.squares ?? []) {
-        for (const cell of square.cells) {
-          const piece = this.board[cell.r][cell.c];
-          if (this._isVeg(piece) && piece.special === null) return { r: cell.r, c: cell.c };
-        }
-      }
-      const fallback = [...basics].sort((a, b) => a.r - b.r || a.c - b.c);
-      return fallback[0] ?? null;
-    }
 
     if (special === "burst") {
       const cellsByAxis = new Map();
@@ -577,15 +494,13 @@ export class SaladGame {
   }
 
   /**
-   * Connected match groups. Runs of three or more are joined to each other and
-   * to solid 2x2 squares of the same vegetable. A pure 2x2 acts like a short
-   * match: it clears three pieces and leaves a Snap Pea behind, mirroring the
-   * way Candy Crush turns a 2x2 square into a Fish booster.
+   * Connected match groups: runs of three or more along the three hex axes,
+   * joined where they cross at a shared cell. The hex chapter deliberately has
+   * no Snap Pea / rhombus rule; only straight-line matches count.
    */
   findMatchGroups() {
     const runs = this._findRuns();
-    const squares = this._findRhombi();
-    if (runs.length === 0 && squares.length === 0) return [];
+    if (runs.length === 0) return [];
 
     const parent = new Map();
     const find = (key) => {
@@ -613,7 +528,6 @@ export class SaladGame {
       }
     };
     for (const run of runs) register(run.cells);
-    for (const square of squares) register(square.cells);
 
     const groupedRuns = new Map();
     for (const run of runs) {
@@ -622,18 +536,8 @@ export class SaladGame {
       groupedRuns.get(root).push(run);
     }
 
-    const groupedSquares = new Map();
-    for (const square of squares) {
-      const root = find(keyOf(square.cells[0].r, square.cells[0].c));
-      if (!groupedSquares.has(root)) groupedSquares.set(root, []);
-      groupedSquares.get(root).push(square);
-    }
-
-    const roots = [...new Set([...groupedRuns.keys(), ...groupedSquares.keys()])];
     const groups = [];
-    for (const root of roots) {
-      const groupRuns = groupedRuns.get(root) ?? [];
-      const groupSquares = groupedSquares.get(root) ?? [];
+    for (const groupRuns of groupedRuns.values()) {
       const cellMap = new Map();
       const addCells = (cells) => {
         for (const cell of cells) {
@@ -644,12 +548,10 @@ export class SaladGame {
       for (const run of groupRuns) {
         addCells(run.cells);
       }
-      for (const square of groupSquares) addCells(square.cells);
-      const classification = this._classifyGroup(groupRuns, groupSquares);
+      const classification = this._classifyGroup(groupRuns);
       groups.push({
-        veg: groupRuns[0]?.veg ?? groupSquares[0].veg,
+        veg: groupRuns[0].veg,
         runs: groupRuns,
-        squares: groupSquares,
         cells: [...cellMap.values()],
         count: cellMap.size,
         special: classification?.special ?? null,
@@ -675,17 +577,12 @@ export class SaladGame {
     if (pieceA.kind === "mushroom" || pieceB.kind === "mushroom") {
       return { valid: false, reason: "immovable" };
     }
-    if (pieceA.special === "fish" || pieceB.special === "fish") return { valid: true, reason: null };
     if (pieceA.special === "bottle" || pieceB.special === "bottle") return { valid: true, reason: null };
     if (this._isSpecial(pieceA) && this._isSpecial(pieceB)) return { valid: true, reason: null };
 
     this.board[a.r][a.c] = pieceB;
     this.board[b.r][b.c] = pieceA;
-    const matched =
-      this._hasMatchAt(a.r, a.c) ||
-      this._hasMatchAt(b.r, b.c) ||
-      this._hasRhombusAt(a.r, a.c) ||
-      this._hasRhombusAt(b.r, b.c);
+    const matched = this._hasMatchAt(a.r, a.c) || this._hasMatchAt(b.r, b.c);
     this.board[a.r][a.c] = pieceA;
     this.board[b.r][b.c] = pieceB;
     return matched ? { valid: true, reason: null } : { valid: false, reason: "no-match" };
@@ -718,57 +615,8 @@ export class SaladGame {
     const specialB = this._isSpecial(pieceB);
     if (!specialA && !specialB) return null;
 
-    const fishA = pieceA.special === "fish";
-    const fishB = pieceB.special === "fish";
     const bottleA = pieceA.special === "bottle";
     const bottleB = pieceB.special === "bottle";
-    const positionA = b;
-    const positionB = a;
-
-    if (fishA || fishB) {
-      if (bottleA || bottleB) {
-        // A Dressing Bottle treats a Snap Pea like its vegetable colour: every
-        // piece of that colour (including the pea) is hit and the pea fires.
-        const bottle = bottleA ? pieceA : pieceB;
-        const fish = fishA ? pieceA : pieceB;
-        const bottlePosition = bottleA ? positionA : positionB;
-        return {
-          type: "color",
-          veg: fish.veg,
-          silentIds: [bottle.id],
-          consume: [{ r: bottlePosition.r, c: bottlePosition.c }],
-        };
-      }
-      if (fishA && fishB) {
-        const silentIds = [pieceA.id, pieceB.id];
-        const consume = [
-          { r: positionA.r, c: positionA.c },
-          { r: positionB.r, c: positionB.c },
-        ];
-        return [
-          { type: "fish", r: positionA.r, c: positionA.c, veg: pieceA.veg, silentIds, consume },
-          { type: "fish", r: positionB.r, c: positionB.c, veg: pieceB.veg, silentIds, consume },
-        ];
-      }
-      const fish = fishA ? pieceA : pieceB;
-      const fishPosition = fishA ? positionA : positionB;
-      const other = fishA ? pieceB : pieceA;
-      const otherPosition = fishA ? positionB : positionA;
-      const consume = [{ r: fishPosition.r, c: fishPosition.c }];
-      if (other.special) {
-        // Hit the other special without silencing it, so it fires its own
-        // effect in addition to the pea's target.
-        consume.push({ r: otherPosition.r, c: otherPosition.c });
-      }
-      return {
-        type: "fish",
-        r: fishPosition.r,
-        c: fishPosition.c,
-        veg: fish.veg,
-        silentIds: [fish.id],
-        consume,
-      };
-    }
 
     if (bottleA || bottleB) {
       if (bottleA && bottleB) {
@@ -836,91 +684,6 @@ export class SaladGame {
     }).map((cell) => ({ ...cell }));
   }
 
-  /**
-   * A Snap Pea eats one helpful target when it wakes up. It prioritises the
-   * current level goal, then specials that can start a useful chain, then
-   * remaining obstacles, then vegetables (same colour first).
-   */
-  _chooseFishTarget(fromR, fromC, veg, exclude = new Set()) {
-    const free = (r, c) => hexCellExists(r, c) && !exclude.has(keyOf(r, c));
-    const goals = this.level.goals;
-
-    if (goals.includes("dressing")) {
-      let best = null;
-      let bestLayers = 0;
-      for (const { r, c } of HEX_CELLS) {
-        if (this.dressing[r][c] > bestLayers && free(r, c)) {
-          bestLayers = this.dressing[r][c];
-          best = { r, c };
-        }
-      }
-      if (best) return best;
-    }
-
-    if (goals.includes("mushrooms") && this.mushroomsCollected < this.mushroomsTotal) {
-      const mushrooms = [];
-      for (const { r, c } of HEX_CELLS) {
-        if (this.board[r][c]?.kind === "mushroom") mushrooms.push({ r, c });
-      }
-      mushrooms.sort((a, b) => b.r - a.r || a.c - b.c);
-      for (const mushroom of mushrooms) {
-        let wrapTarget = null;
-        let pieceTarget = null;
-        const bottom = HEX_COLUMN_RANGES[mushroom.c].bottom;
-        for (let r = mushroom.r + 1; r <= bottom; r += 1) {
-          if (this.wraps[r][mushroom.c] > 0) {
-            if (free(r, mushroom.c)) {
-              wrapTarget = { r, c: mushroom.c };
-              break;
-            }
-            continue;
-          }
-          const piece = this.board[r][mushroom.c];
-          if (piece?.kind === "veg" && free(r, mushroom.c)) {
-            pieceTarget = { r, c: mushroom.c };
-            break;
-          }
-        }
-        if (wrapTarget) return wrapTarget;
-        if (pieceTarget) return pieceTarget;
-      }
-    }
-
-    let bestSpecial = null;
-    let bestRank = 0;
-    const ranks = { bottle: 4, burst: 3, julienne: 2, fish: 1 };
-    for (const { r, c } of HEX_CELLS) {
-      const piece = this.board[r][c];
-      if (!this._isSpecial(piece) || !free(r, c)) continue;
-      const rank = ranks[piece.special] ?? 0;
-      if (rank > bestRank) {
-        bestRank = rank;
-        bestSpecial = { r, c };
-      }
-    }
-    if (bestSpecial) return bestSpecial;
-
-    let bestWrap = null;
-    let bestWrapLayers = 0;
-    for (const { r, c } of HEX_CELLS) {
-      if (this.wraps[r][c] > bestWrapLayers && free(r, c)) {
-        bestWrapLayers = this.wraps[r][c];
-        bestWrap = { r, c };
-      }
-    }
-    if (bestWrap) return bestWrap;
-
-    let sameColour = null;
-    let anyColour = null;
-    for (const { r, c } of HEX_CELLS) {
-      const piece = this.board[r][c];
-      if (piece?.kind !== "veg" || piece.special !== null || !free(r, c)) continue;
-      if (!anyColour) anyColour = { r, c };
-      if (!sameColour && piece.veg === veg) sameColour = { r, c };
-    }
-    return sameColour ?? anyColour;
-  }
-
   // ---------------------------------------------------------------------------
   // One resolution wave
   // ---------------------------------------------------------------------------
@@ -964,8 +727,6 @@ export class SaladGame {
       } else if (piece.special === "bottle") {
         const veg = this._mostCommonVeg();
         if (veg !== null) queue.push({ type: "color", veg });
-      } else if (piece.special === "fish") {
-        queue.push({ type: "fish", r, c, veg: piece.veg });
       }
     };
 
@@ -996,13 +757,6 @@ export class SaladGame {
       }
       if (effect.type === "area") {
         for (const cell of this._areaCells(effect.center, effect.radius)) addHit(cell.r, cell.c);
-        return;
-      }
-      if (effect.type === "fish") {
-        const exclude = new Set(hitCells);
-        for (const key of pending.keys()) exclude.add(key);
-        const target = this._chooseFishTarget(effect.r, effect.c, effect.veg, exclude);
-        if (target) addHit(target.r, target.c);
         return;
       }
       if (effect.type === "color") {
@@ -1041,8 +795,7 @@ export class SaladGame {
 
     // Forced combo effects run first, so a Dressing Swirl can transform a
     // special that was also part of an ordinary match before that match fires.
-    // Consume every forced participant before any effect selects a Snap Pea
-    // target, so a pea cannot waste its effect on another forced participant.
+    // Consume every forced participant before resolving the forced effects.
     if (forcedEffects.length > 0) {
       for (const effect of forcedEffects) {
         for (const cell of effect.consume ?? []) addHit(cell.r, cell.c);

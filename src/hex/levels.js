@@ -24,12 +24,12 @@ const rawLevels = [
     id: 27,
     moves: 22,
     goals: ["score"],
-    target: 24000,
+    target: 20000,
     tip: "A crossing match of three hex lines makes a Crouton Burst.",
   },
   {
     id: 28,
-    moves: 18,
+    moves: 20,
     goals: ["dressing"],
     dressing: [
       [3, 3, 1],
@@ -47,12 +47,12 @@ const rawLevels = [
     id: 29,
     moves: 23,
     goals: ["score"],
-    target: 32000,
+    target: 26000,
     tip: "Five in a straight hex line makes a Dressing Bottle. Swap it with any vegetable.",
   },
   {
     id: 30,
-    moves: 20,
+    moves: 23,
     goals: ["dressing"],
     dressing: [
       [2, 2, 1],
@@ -90,14 +90,14 @@ const rawLevels = [
     id: 32,
     moves: 25,
     goals: ["score"],
-    target: 40000,
+    target: 34000,
     tip: "A Julienne and a Crouton Burst clear three hex bands at once.",
   },
   {
     id: 33,
     moves: 25,
     goals: ["score"],
-    target: 30000,
+    target: 26000,
     wraps: [
       [3, 3, 1],
       [3, 4, 1],
@@ -108,7 +108,7 @@ const rawLevels = [
   },
   {
     id: 34,
-    moves: 20,
+    moves: 24,
     goals: ["dressing"],
     wraps: [
       [3, 3, 1],
@@ -130,7 +130,7 @@ const rawLevels = [
   },
   {
     id: 35,
-    moves: 25,
+    moves: 34,
     goals: ["mushrooms"],
     mushrooms: [
       [1, 2],
@@ -140,7 +140,7 @@ const rawLevels = [
   },
   {
     id: 36,
-    moves: 26,
+    moves: 30,
     goals: ["dressing"],
     wraps: [
       [2, 3, 1],
@@ -165,7 +165,7 @@ const rawLevels = [
   },
   {
     id: 37,
-    moves: 24,
+    moves: 34,
     goals: ["mushrooms"],
     mushrooms: [
       [1, 2],
@@ -183,7 +183,7 @@ const rawLevels = [
     id: 38,
     moves: 27,
     goals: ["score"],
-    target: 42000,
+    target: 36000,
     wraps: [
       [2, 2, 2],
       [2, 6, 2],
@@ -198,7 +198,7 @@ const rawLevels = [
   },
   {
     id: 39,
-    moves: 22,
+    moves: 31,
     goals: ["dressing"],
     dressing: [
       [2, 1, 2],
@@ -214,7 +214,7 @@ const rawLevels = [
   },
   {
     id: 40,
-    moves: 27,
+    moves: 36,
     goals: ["mushrooms"],
     mushrooms: [
       [0, 3],
@@ -225,7 +225,7 @@ const rawLevels = [
   },
   {
     id: 41,
-    moves: 25,
+    moves: 32,
     goals: ["dressing"],
     wraps: [
       [3, 3, 1],
@@ -251,9 +251,9 @@ const rawLevels = [
   },
   {
     id: 42,
-    moves: 27,
+    moves: 30,
     goals: ["score"],
-    target: 50000,
+    target: 36000,
     wraps: [
       [2, 2, 2],
       [2, 6, 1],
@@ -268,7 +268,7 @@ const rawLevels = [
   },
   {
     id: 43,
-    moves: 28,
+    moves: 36,
     goals: ["mushrooms"],
     mushrooms: [
       [0, 3],
@@ -286,7 +286,7 @@ const rawLevels = [
   },
   {
     id: 44,
-    moves: 27,
+    moves: 34,
     goals: ["dressing", "mushrooms"],
     mushrooms: [
       [0, 3],
@@ -312,7 +312,7 @@ const rawLevels = [
     id: 45,
     moves: 27,
     goals: ["score"],
-    target: 50000,
+    target: 32000,
     wraps: [
       [1, 2, 2],
       [1, 6, 1],
@@ -329,7 +329,7 @@ const rawLevels = [
   },
   {
     id: 46,
-    moves: 33,
+    moves: 35,
     goals: ["dressing", "mushrooms"],
     mushrooms: [
       [0, 3],
@@ -357,7 +357,7 @@ const rawLevels = [
   },
   {
     id: 47,
-    moves: 22,
+    moves: 26,
     goals: ["dressing"],
     wraps: [
       [3, 3, 2],
@@ -383,7 +383,7 @@ const rawLevels = [
   },
   {
     id: 48,
-    moves: 29,
+    moves: 35,
     goals: ["dressing", "mushrooms"],
     mushrooms: [
       [0, 3],
@@ -411,7 +411,7 @@ const rawLevels = [
   },
   {
     id: 49,
-    moves: 34,
+    moves: 38,
     goals: ["dressing", "mushrooms"],
     mushrooms: [
       [0, 3],

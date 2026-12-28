@@ -32,7 +32,7 @@ Use the **Square / Hex** switch on either level board to change chapters. The he
 ## How to play
 
 - Tap two neighboring vegetables, or swipe one toward the other. On hex, selecting a tile highlights its reachable neighbors.
-- Match **three or more** along a line. The hex board has three match axes: vertical and two diagonals; gravity is always straight down each column.
+- Match **three or more** along a line. The hex board has three match axes: vertical and two diagonals; gravity is always straight down each column. The hex chapter has **no Snap Pea** — only straight-line matches count.
 - Complete the goal before moves run out. Score levels have a target; dressing and mushroom levels ask you to clear every layer or bring every mushroom to its column's bottom.
 
 | Piece or obstacle | How it works |
@@ -40,7 +40,7 @@ Use the **Square / Hex** switch on either level board to change chapters. The he
 | **Julienne** | Match four in a line. Clears that full square row/column or hex axis. |
 | **Crouton Burst** | Cross two runs of three or more. Clears the 3×3 square area or the seven-cell hex center. |
 | **Dressing Bottle** | Match five in a straight line. Swap it with any vegetable to clear that color. |
-| **Snap Pea** | Four identical cells in a square 2×2 or hex rhombus. Swap it next to a vegetable to eat a helpful target. |
+| **Snap Pea** | Square chapter only: four identical vegetables in a 2×2 square. Swap it next to a vegetable to eat a helpful target. |
 | **Dressing** | Golden tiles under vegetables. Matching or blasting them removes one layer. |
 | **Lettuce Wrap** | Blocks a cell. A match beside it or a blast peels one layer. |
 | **Mushroom** | Cannot be swapped or matched. Clear the vegetables below it to let it fall and be collected. |
@@ -49,7 +49,7 @@ Special pieces can be swapped together for larger effects. Progress is saved loc
 
 ## Development
 
-- `npm test` — **70 tests** (39 square, 27 hex engine, 4 shared save/progression).
+- `npm test` — **66 tests** (39 square, 23 hex engine, 4 shared save/progression).
 - `npm run simulate` — seeded balance report for the square chapter.
 - `npm run simulate:hex` — seeded balance report for the hex chapter.
 - Browser QA scripts use the local server and headless Chrome on port 9333:

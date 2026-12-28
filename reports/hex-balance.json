@@ -1,5 +1,5 @@
 {
-  "note": "Seeded local simulations for hex balance only. No player or network data is involved.",
+  "note": "Seeded local simulations for hex balance only (no Snap Pea). No player or network data is involved.",
   "seeds": {
     "goalAware": "5000 + i * 104729 + levelId * 997",
     "random": "9000 + i * 7907 + levelId * 131"
@@ -19,13 +19,13 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 1.7
+        "averageMovesUsed": 2.7
       },
       "random": {
         "wins": 30,
         "samples": 30,
         "winRate": 1,
-        "averageMovesUsed": 8
+        "averageMovesUsed": 9.6
       }
     },
     {
@@ -42,13 +42,13 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 3.3
+        "averageMovesUsed": 4
       },
       "random": {
-        "wins": 28,
+        "wins": 22,
         "samples": 30,
-        "winRate": 0.933,
-        "averageMovesUsed": 12.9
+        "winRate": 0.733,
+        "averageMovesUsed": 17.3
       }
     },
     {
@@ -57,7 +57,7 @@
       "goals": [
         "score"
       ],
-      "target": 24000,
+      "target": 20000,
       "dressingLayers": 0,
       "wrapLayers": 0,
       "mushrooms": 0,
@@ -68,15 +68,15 @@
         "averageMovesUsed": 3.7
       },
       "random": {
-        "wins": 12,
+        "wins": 11,
         "samples": 30,
-        "winRate": 0.4,
-        "averageMovesUsed": 20.2
+        "winRate": 0.367,
+        "averageMovesUsed": 20.8
       }
     },
     {
       "id": 28,
-      "moves": 18,
+      "moves": 20,
       "goals": [
         "dressing"
       ],
@@ -91,10 +91,10 @@
         "averageMovesUsed": 2.7
       },
       "random": {
-        "wins": 28,
+        "wins": 21,
         "samples": 30,
-        "winRate": 0.933,
-        "averageMovesUsed": 10.4
+        "winRate": 0.7,
+        "averageMovesUsed": 13.8
       }
     },
     {
@@ -103,7 +103,7 @@
       "goals": [
         "score"
       ],
-      "target": 32000,
+      "target": 26000,
       "dressingLayers": 0,
       "wrapLayers": 0,
       "mushrooms": 0,
@@ -111,18 +111,18 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 4
+        "averageMovesUsed": 4.7
       },
       "random": {
-        "wins": 11,
+        "wins": 7,
         "samples": 30,
-        "winRate": 0.367,
-        "averageMovesUsed": 21.2
+        "winRate": 0.233,
+        "averageMovesUsed": 21.8
       }
     },
     {
       "id": 30,
-      "moves": 20,
+      "moves": 23,
       "goals": [
         "dressing"
       ],
@@ -134,13 +134,13 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 4.7
+        "averageMovesUsed": 4
       },
       "random": {
-        "wins": 28,
+        "wins": 22,
         "samples": 30,
-        "winRate": 0.933,
-        "averageMovesUsed": 13.3
+        "winRate": 0.733,
+        "averageMovesUsed": 18
       }
     },
     {
@@ -157,13 +157,13 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 2.7
+        "averageMovesUsed": 5.3
       },
       "random": {
-        "wins": 27,
+        "wins": 25,
         "samples": 30,
-        "winRate": 0.9,
-        "averageMovesUsed": 12
+        "winRate": 0.833,
+        "averageMovesUsed": 14.7
       }
     },
     {
@@ -172,7 +172,7 @@
       "goals": [
         "score"
       ],
-      "target": 40000,
+      "target": 34000,
       "dressingLayers": 0,
       "wrapLayers": 0,
       "mushrooms": 0,
@@ -180,13 +180,13 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 6.3
+        "averageMovesUsed": 6.7
       },
       "random": {
-        "wins": 2,
+        "wins": 4,
         "samples": 30,
-        "winRate": 0.067,
-        "averageMovesUsed": 24.9
+        "winRate": 0.133,
+        "averageMovesUsed": 24.3
       }
     },
     {
@@ -195,7 +195,7 @@
       "goals": [
         "score"
       ],
-      "target": 30000,
+      "target": 26000,
       "dressingLayers": 0,
       "wrapLayers": 4,
       "mushrooms": 0,
@@ -203,18 +203,18 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 6.3
+        "averageMovesUsed": 5.3
       },
       "random": {
-        "wins": 10,
+        "wins": 9,
         "samples": 30,
-        "winRate": 0.333,
-        "averageMovesUsed": 22.8
+        "winRate": 0.3,
+        "averageMovesUsed": 23.1
       }
     },
     {
       "id": 34,
-      "moves": 20,
+      "moves": 24,
       "goals": [
         "dressing"
       ],
@@ -226,18 +226,18 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 4
+        "averageMovesUsed": 5
       },
       "random": {
-        "wins": 27,
+        "wins": 21,
         "samples": 30,
-        "winRate": 0.9,
-        "averageMovesUsed": 14.6
+        "winRate": 0.7,
+        "averageMovesUsed": 18.9
       }
     },
     {
       "id": 35,
-      "moves": 25,
+      "moves": 34,
       "goals": [
         "mushrooms"
       ],
@@ -249,18 +249,18 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 9.7
+        "averageMovesUsed": 10
       },
       "random": {
-        "wins": 18,
+        "wins": 7,
         "samples": 30,
-        "winRate": 0.6,
-        "averageMovesUsed": 20.4
+        "winRate": 0.233,
+        "averageMovesUsed": 32.1
       }
     },
     {
       "id": 36,
-      "moves": 26,
+      "moves": 30,
       "goals": [
         "dressing"
       ],
@@ -272,18 +272,18 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 4.3
+        "averageMovesUsed": 5.7
       },
       "random": {
-        "wins": 21,
+        "wins": 13,
         "samples": 30,
-        "winRate": 0.7,
-        "averageMovesUsed": 20.4
+        "winRate": 0.433,
+        "averageMovesUsed": 25.5
       }
     },
     {
       "id": 37,
-      "moves": 24,
+      "moves": 34,
       "goals": [
         "mushrooms"
       ],
@@ -295,13 +295,13 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 5
+        "averageMovesUsed": 7.3
       },
       "random": {
-        "wins": 14,
+        "wins": 6,
         "samples": 30,
-        "winRate": 0.467,
-        "averageMovesUsed": 19.1
+        "winRate": 0.2,
+        "averageMovesUsed": 32.8
       }
     },
     {
@@ -310,7 +310,7 @@
       "goals": [
         "score"
       ],
-      "target": 42000,
+      "target": 36000,
       "dressingLayers": 0,
       "wrapLayers": 12,
       "mushrooms": 0,
@@ -318,18 +318,18 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 7.3
+        "averageMovesUsed": 7.7
       },
       "random": {
-        "wins": 3,
+        "wins": 5,
         "samples": 30,
-        "winRate": 0.1,
-        "averageMovesUsed": 26.1
+        "winRate": 0.167,
+        "averageMovesUsed": 26.7
       }
     },
     {
       "id": 39,
-      "moves": 22,
+      "moves": 31,
       "goals": [
         "dressing"
       ],
@@ -341,18 +341,18 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 4
+        "averageMovesUsed": 6.3
       },
       "random": {
-        "wins": 23,
+        "wins": 9,
         "samples": 30,
-        "winRate": 0.767,
-        "averageMovesUsed": 16.7
+        "winRate": 0.3,
+        "averageMovesUsed": 29.3
       }
     },
     {
       "id": 40,
-      "moves": 27,
+      "moves": 36,
       "goals": [
         "mushrooms"
       ],
@@ -364,18 +364,18 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 6.7
+        "averageMovesUsed": 12
       },
       "random": {
-        "wins": 14,
+        "wins": 5,
         "samples": 30,
-        "winRate": 0.467,
-        "averageMovesUsed": 24.7
+        "winRate": 0.167,
+        "averageMovesUsed": 34.7
       }
     },
     {
       "id": 41,
-      "moves": 25,
+      "moves": 32,
       "goals": [
         "dressing"
       ],
@@ -387,22 +387,22 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 5.7
+        "averageMovesUsed": 11.3
       },
       "random": {
-        "wins": 21,
+        "wins": 18,
         "samples": 30,
-        "winRate": 0.7,
-        "averageMovesUsed": 19.6
+        "winRate": 0.6,
+        "averageMovesUsed": 28.2
       }
     },
     {
       "id": 42,
-      "moves": 27,
+      "moves": 30,
       "goals": [
         "score"
       ],
-      "target": 50000,
+      "target": 36000,
       "dressingLayers": 0,
       "wrapLayers": 10,
       "mushrooms": 0,
@@ -410,18 +410,18 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 8.3
+        "averageMovesUsed": 10
       },
       "random": {
-        "wins": 2,
+        "wins": 3,
         "samples": 30,
-        "winRate": 0.067,
-        "averageMovesUsed": 26.9
+        "winRate": 0.1,
+        "averageMovesUsed": 29.7
       }
     },
     {
       "id": 43,
-      "moves": 28,
+      "moves": 36,
       "goals": [
         "mushrooms"
       ],
@@ -433,18 +433,18 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 9
+        "averageMovesUsed": 20.7
       },
       "random": {
-        "wins": 8,
+        "wins": 2,
         "samples": 30,
-        "winRate": 0.267,
-        "averageMovesUsed": 26.5
+        "winRate": 0.067,
+        "averageMovesUsed": 35.5
       }
     },
     {
       "id": 44,
-      "moves": 27,
+      "moves": 34,
       "goals": [
         "dressing",
         "mushrooms"
@@ -457,13 +457,13 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 6.3
+        "averageMovesUsed": 13.7
       },
       "random": {
-        "wins": 15,
+        "wins": 5,
         "samples": 30,
-        "winRate": 0.5,
-        "averageMovesUsed": 23.9
+        "winRate": 0.167,
+        "averageMovesUsed": 31.9
       }
     },
     {
@@ -472,7 +472,7 @@
       "goals": [
         "score"
       ],
-      "target": 50000,
+      "target": 32000,
       "dressingLayers": 0,
       "wrapLayers": 13,
       "mushrooms": 0,
@@ -480,18 +480,18 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 8.3
+        "averageMovesUsed": 8
       },
       "random": {
-        "wins": 6,
+        "wins": 4,
         "samples": 30,
-        "winRate": 0.2,
-        "averageMovesUsed": 26
+        "winRate": 0.133,
+        "averageMovesUsed": 26.3
       }
     },
     {
       "id": 46,
-      "moves": 33,
+      "moves": 35,
       "goals": [
         "dressing",
         "mushrooms"
@@ -504,18 +504,18 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 6.3
+        "averageMovesUsed": 13.7
       },
       "random": {
-        "wins": 15,
+        "wins": 10,
         "samples": 30,
-        "winRate": 0.5,
-        "averageMovesUsed": 28.9
+        "winRate": 0.333,
+        "averageMovesUsed": 33
       }
     },
     {
       "id": 47,
-      "moves": 22,
+      "moves": 26,
       "goals": [
         "dressing"
       ],
@@ -527,18 +527,18 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 4
+        "averageMovesUsed": 4.7
       },
       "random": {
-        "wins": 17,
+        "wins": 14,
         "samples": 30,
-        "winRate": 0.567,
-        "averageMovesUsed": 19.7
+        "winRate": 0.467,
+        "averageMovesUsed": 23.4
       }
     },
     {
       "id": 48,
-      "moves": 29,
+      "moves": 35,
       "goals": [
         "dressing",
         "mushrooms"
@@ -551,18 +551,18 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 7.3
+        "averageMovesUsed": 10
       },
       "random": {
-        "wins": 12,
+        "wins": 7,
         "samples": 30,
-        "winRate": 0.4,
-        "averageMovesUsed": 27
+        "winRate": 0.233,
+        "averageMovesUsed": 33.2
       }
     },
     {
       "id": 49,
-      "moves": 34,
+      "moves": 38,
       "goals": [
         "dressing",
         "mushrooms"
@@ -575,13 +575,13 @@
         "wins": 3,
         "samples": 3,
         "winRate": 1,
-        "averageMovesUsed": 16.3
+        "averageMovesUsed": 18
       },
       "random": {
-        "wins": 7,
+        "wins": 3,
         "samples": 30,
-        "winRate": 0.233,
-        "averageMovesUsed": 32.1
+        "winRate": 0.1,
+        "averageMovesUsed": 36.9
       }
     }
   ]

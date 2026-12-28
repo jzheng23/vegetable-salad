@@ -22,15 +22,15 @@
     },
     {
       "name": "A valid hex swap updates the HUD and refills the island",
-      "detail": "score 850, 19 moves left, 61 tiles"
+      "detail": "score 750, 19 moves left, 61 tiles"
     },
     {
       "name": "Keyboard cursor moves on the hex board, selects, and clears with Escape",
       "detail": "ArrowDown reaches 5,4; Enter selects it and Escape clears"
     },
     {
-      "name": "A hex move creates a Snap Pea and plays the square game's feedback states",
-      "detail": "observed matched, clearing, crumbs, floating, created, falling"
+      "name": "A hex move creates a julienne and plays the shared feedback states",
+      "detail": "Broccoli, Julienne, clears its down-right diagonal; no Snap Pea in hex; observed matched, clearing, crumbs, floating, created, falling"
     },
     {
       "name": "Pointer drag follows and completes all six hex directions",
