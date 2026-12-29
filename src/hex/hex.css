@@ -183,9 +183,9 @@
 
 .view-hex .board-frame {
   isolation: isolate;
-  width: min(100%, calc((100dvh - 180px) * 0.9), 620px);
-  max-width: 620px;
-  padding: clamp(12px, 1.7vw, 18px);
+  width: min(100%, calc((100dvh - 135px) * 0.9), 740px);
+  max-width: 740px;
+  padding: clamp(9px, 1.25vw, 14px);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -472,13 +472,13 @@
 @media (max-width: 880px) {
   .view-hex .board-frame {
     width: 100%;
-    max-width: 620px;
+    max-width: 700px;
   }
 }
 
 @media (max-width: 700px) {
   .view-hex .board-frame {
-    padding: 9px;
+    padding: 5px;
   }
 
   .view-hex .mode-blurb {
