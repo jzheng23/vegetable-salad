@@ -1,0 +1,43 @@
+{
+  "checks": [
+    {
+      "name": "The top-bar Help link on Square home opens the Help page in the same tab",
+      "detail": "labeled Help, with a question-mark icon and no new-tab target"
+    },
+    {
+      "name": "The Help page is a concise rules reference",
+      "detail": "3 basics, 7 specials/obstacles, Square-only Snap Pea, no Snap Pea in hex; 174 words; all 7 art glyphs drawn"
+    },
+    {
+      "name": "The Help page's Levels link returns to the Square level list",
+      "detail": "24 square levels after leaving Help"
+    },
+    {
+      "name": "Hex home opens Help with its own chapter context",
+      "detail": "the Levels link returns to the 25 hex levels"
+    },
+    {
+      "name": "Help opened from a Square level leaves the level untouched",
+      "detail": "target=_blank with rel=noopener; a separate Help tab opens while the board, moves, and score stay put"
+    },
+    {
+      "name": "Help opened from a Hex level leaves the level untouched",
+      "detail": "61 tiles stay in place while Help opens in a separate tab"
+    },
+    {
+      "name": "The Help page fits 390px and 320px phones",
+      "detail": "390×844: no overflow, 7 items, 40px+ controls, 1019px tall; 320×700: no overflow, 7 items, 40px+ controls, 1037px tall"
+    },
+    {
+      "name": "Game top bars keep the Help control usable at 390px and 320px",
+      "detail": "8 home/play layouts in both chapters; no overlap, no horizontal overflow, 40px Help targets"
+    },
+    {
+      "name": "Runtime audit is clean",
+      "detail": "239 local requests, all successful; no console errors, exceptions, or external calls"
+    }
+  ],
+  "console": [],
+  "exceptions": [],
+  "badResponses": []
+}

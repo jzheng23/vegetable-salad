@@ -239,6 +239,48 @@ svg {
   opacity: 0.45;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  justify-self: end;
+  gap: 8px;
+}
+
+.help-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 13px 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.72);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.help-link .icon {
+  width: 18px;
+  height: 18px;
+  opacity: 0.82;
+}
+
+.help-link:hover {
+  background: var(--paper);
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+
+.help-link:focus-visible {
+  outline: 3px solid #e2a134;
+  outline-offset: 3px;
+}
+
 /* --------------------------------------------------------------------------
    Home
    -------------------------------------------------------------------------- */
@@ -2797,6 +2839,50 @@ svg {
 @media (prefers-reduced-motion: reduce) and (max-width: 700px) {
   .hero-art {
     margin-top: 4px;
+  }
+}
+
+/* Help control in the top bar, including narrow phones -------------------- */
+
+@media (max-width: 700px) {
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .help-link {
+    gap: 5px;
+    height: 40px;
+    padding: 0 10px 0 9px;
+    font-size: 12.5px;
+  }
+
+  .help-link .icon {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+@media (max-width: 560px) {
+  .version-tag {
+    display: none;
+  }
+}
+
+@media (max-width: 460px) {
+  .help-link {
+    width: 40px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .help-link span {
+    display: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .brand-name {
+    display: none;
   }
 }
 
