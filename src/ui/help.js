@@ -35,11 +35,12 @@ const SECTIONS = [
 ];
 
 const COMBOS = [
-  ["Julienne + Julienne", "Clears the lines through both."],
-  ["Burst + Burst", "Bigger blast."],
-  ["Julienne + Burst", "Wide cross around the Burst."],
-  ["Bottle + Bottle", "Clears the board."],
-  ["Bottle + Julienne or Burst", "Turns that color into more of that special, then clears it."],
+  { pair: "Julienne + Julienne", glyphs: ["julienne", "julienne"], text: "Clears the full row and column through both." },
+  { pair: "Burst + Burst", glyphs: ["burst", "burst"], text: "Clears a 5×5 area around the second Burst." },
+  { pair: "Julienne + Burst", glyphs: ["julienne", "burst"], text: "Clears a 3-wide cross through the Burst." },
+  { pair: "Bottle + Bottle", glyphs: ["bottle", "bottle"], text: "Clears every piece on the board." },
+  { pair: "Bottle + Julienne", glyphs: ["bottle", "julienne"], text: "Turns every piece of that color into Julienne, then clears them." },
+  { pair: "Bottle + Burst", glyphs: ["bottle", "burst"], text: "Turns every piece of that color into Crouton Burst, then clears them." },
 ];
 
 function pieceMarkup(piece) {
@@ -64,14 +65,21 @@ export function helpButtonMarkup() {
 }
 
 function helpOverlayMarkup() {
-  const combos = COMBOS.map(([pair, text]) => `<li><strong>${pair}</strong><span>${text}</span></li>`).join("");
+  const combos = COMBOS.map(
+    (combo) => `<li class="help-combo">
+      <span class="help-combo-icons" aria-hidden="true">${combo.glyphs
+        .map((glyph) => `<span class="help-glyph help-glyph-small" data-glyph="${glyph}">${GLYPHS[glyph]?.() ?? ""}</span>`)
+        .join('<span class="help-combo-plus">+</span>')}</span>
+      <span class="help-combo-copy"><strong>${combo.pair}</strong><span>${combo.text}</span></span>
+    </li>`,
+  ).join("");
   return `<div class="help-card">
     <header class="help-head">
       <h2 id="help-title">Help</h2>
       <button class="icon-btn help-close" type="button" data-action="close-help" aria-label="Close Help" title="Close Help">${icon("close")}</button>
     </header>
     ${SECTIONS.map(sectionMarkup).join("")}
-    <section class="help-section" aria-labelledby="help-combinations">
+    <section class="help-section help-combos-section" aria-labelledby="help-combinations">
       <h3 id="help-combinations">Combinations</h3>
       <ul class="help-combos">${combos}</ul>
     </section>

@@ -27,11 +27,12 @@ const EXPECTED_OBSTACLES = [
   ["Mushroom", "Can’t be swapped. Clear below it to drop and collect it."],
 ];
 const EXPECTED_COMBOS = [
-  ["Julienne + Julienne", "Clears the lines through both."],
-  ["Burst + Burst", "Bigger blast."],
-  ["Julienne + Burst", "Wide cross around the Burst."],
-  ["Bottle + Bottle", "Clears the board."],
-  ["Bottle + Julienne or Burst", "Turns that color into more of that special, then clears it."],
+  ["Julienne + Julienne", "Clears the full row and column through both."],
+  ["Burst + Burst", "Clears a 5×5 area around the second Burst."],
+  ["Julienne + Burst", "Clears a 3-wide cross through the Burst."],
+  ["Bottle + Bottle", "Clears every piece on the board."],
+  ["Bottle + Julienne", "Turns every piece of that color into Julienne, then clears them."],
+  ["Bottle + Burst", "Turns every piece of that color into Crouton Burst, then clears them."],
 ];
 
 const page = await BrowserSession.open(PORT, `${BASE}/`);
@@ -116,16 +117,18 @@ const readOverlay = () =>
       labelledby: overlay?.getAttribute("aria-labelledby") ?? null,
       title: clean(document.querySelector(".help-head h2")?.textContent ?? ""),
       headings: [...document.querySelectorAll(".help-section h3")].map((el) => clean(el.textContent)),
-      pieces: [...document.querySelectorAll(".help-piece")].map((el) => ({
+      pieces: [...document.querySelectorAll(".help-section:not(.help-combos-section) .help-piece")].map((el) => ({
         section: clean(el.closest(".help-section")?.querySelector("h3")?.textContent ?? ""),
         name: clean(el.querySelector("h4")?.textContent ?? ""),
         text: clean(el.querySelector("p")?.textContent ?? "")
       })),
       combos: [...document.querySelectorAll(".help-combos li")].map((el) => ({
-        pair: clean(el.querySelector("strong")?.textContent ?? ""),
-        text: clean(el.querySelector("span")?.textContent ?? "")
+        pair: clean(el.querySelector(".help-combo-copy strong")?.textContent ?? ""),
+        text: clean(el.querySelector(".help-combo-copy > span")?.textContent ?? ""),
+        icons: el.querySelectorAll(".help-glyph-small").length,
+        iconsDrawn: [...el.querySelectorAll(".help-glyph-small")].every((g) => g.querySelector("svg, .dressing-sheen"))
       })),
-      glyphs: [...document.querySelectorAll(".help-glyph")].map((el) => ({ name: el.dataset.glyph, drawn: Boolean(el.querySelector("svg, .dressing-sheen")), box: rect(el) })),
+      glyphs: [...document.querySelectorAll(".help-section:not(.help-combos-section) .help-glyph")].map((el) => ({ name: el.dataset.glyph, drawn: Boolean(el.querySelector("svg, .dressing-sheen")), box: rect(el) })),
       card: rect(card),
       overlayBox: rect(overlay),
       closeButton: rect(document.querySelector(".help-close")),
@@ -158,8 +161,11 @@ function assertContent(overlay) {
     EXPECTED_OBSTACLES,
   );
   assert.deepEqual(overlay.combos.map((combo) => [combo.pair, combo.text]), EXPECTED_COMBOS);
+  assert.deepEqual(overlay.combos.map((combo) => combo.icons), [2, 2, 2, 2, 2, 2], "each combination should show its icons");
+  assert.ok(overlay.combos.every((combo) => combo.iconsDrawn), "every combination icon should be drawn");
   assert.ok(overlay.combos.every((combo) => !combo.pair.includes("Snap Pea")), "additive Snap Pea pair combinations should be omitted");
   assert.ok(overlay.combos.every((combo) => !combo.text.includes("eat targets")), "additive combo text should be omitted");
+  assert.equal(overlay.combos.length, 6, "Bottle + Julienne and Bottle + Burst should be separate rows");
   assert.equal(overlay.hasBasics, false, "the overlay should not include the old basics, intro, or board notes");
   assert.deepEqual(overlay.linksInside, []);
   assert.equal(overlay.glyphs.length, 7);
@@ -168,7 +174,7 @@ function assertContent(overlay) {
     ["julienne", "burst", "bottle", "fish", "dressing", "wrap", "mushroom"],
   );
   assert.ok(overlay.glyphs.every((glyph) => glyph.drawn && glyph.box.width >= 30 && glyph.box.height >= 30), JSON.stringify(overlay.glyphs));
-  assert.ok(overlay.words <= 160, `Help should remain brief; found ${overlay.words} words.`);
+  assert.ok(overlay.words <= 180, `Help should remain brief; found ${overlay.words} words.`);
 }
 
 try {

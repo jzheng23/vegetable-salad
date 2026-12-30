@@ -6,7 +6,7 @@
     },
     {
       "name": "Help contains only Specials, Obstacles, and Combinations",
-      "detail": "4 specials, 3 obstacles, 5 merged combos; 137 words; additive Snap Pea combos omitted; 7 art glyphs"
+      "detail": "4 specials, 3 obstacles, 6 merged combos; 170 words; additive Snap Pea combos omitted; 7 art glyphs"
     },
     {
       "name": "Close, Escape, backdrop, and the bottom button all dismiss Help",
@@ -30,7 +30,7 @@
     },
     {
       "name": "The Help overlay fits 390px and 320px phones",
-      "detail": "390×844: card 374×796, content 794px in 794px, no overflow; 320×700: card 304×684, content 819px in 682px, no overflow"
+      "detail": "390×844: card 374×828, content 950px in 826px, no overflow; 320×700: card 304×684, content 998px in 682px, no overflow"
     },
     {
       "name": "Game top bars keep the Help button usable at 390px and 320px",
@@ -38,7 +38,7 @@
     },
     {
       "name": "Runtime audit is clean",
-      "detail": "267 local requests, all successful; no console errors, exceptions, or external calls"
+      "detail": "258 local requests, all successful; no console errors, exceptions, or external calls"
     }
   ],
   "console": [],
