@@ -1013,7 +1013,7 @@ function showFxFloat(text, sub, xPercent, yPercent) {
   element.style.setProperty("--fx-y", `${yPercent}%`);
   element.innerHTML = `<strong>${text}</strong>${sub ? `<span>${sub}</span>` : ""}`;
   layer.append(element);
-  window.setTimeout(() => element.remove(), 2200);
+  window.setTimeout(() => element.remove(), 1100);
 }
 
 function burstCellsFromEvent(event) {
@@ -1068,7 +1068,7 @@ function spawnBurstBits(cells) {
   layer.append(fragment);
   window.setTimeout(() => {
     for (const bit of bits) bit.remove();
-  }, 1960);
+  }, 980);
 }
 
 function handleOverlayHits(event) {

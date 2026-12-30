@@ -1248,7 +1248,15 @@ export class SaladGame {
       },
     ];
     const forced = this._forcedComboAfterSwap(a, b, pieceA, pieceB);
-    events.push(...this._resolveAll(forced));
+    const comboEvents = this._resolveAll(forced);
+    // Mark the clear and refill events from a special combination so the view can
+    // slow those down without changing ordinary matches.
+    if (forced) {
+      for (const event of comboEvents) {
+        if (event.type === "clear" || event.type === "fall") event.combo = true;
+      }
+    }
+    events.push(...comboEvents);
 
     let outcome = this._evaluateOutcome();
     if (outcome === "playing" && this.movesLeft > 0 && this.getValidMoves().length === 0) {
