@@ -1,40 +1,44 @@
 {
   "checks": [
     {
-      "name": "The top-bar Help link on Square home opens the Help page in the same tab",
-      "detail": "labeled Help, with a question-mark icon and no new-tab target"
+      "name": "The Help button opens an in-game overlay on Square home",
+      "detail": "a dialog over the level list with the page behind it inert; no navigation or new tab"
     },
     {
-      "name": "The Help page is a concise rules reference",
-      "detail": "3 basics, 7 specials/obstacles, Square-only Snap Pea, no Snap Pea in hex; 174 words; all 7 art glyphs drawn"
+      "name": "Help contains only Specials, Obstacles, and Combinations",
+      "detail": "4 specials, 3 obstacles, 5 merged combos; 137 words; additive Snap Pea combos omitted; 7 art glyphs"
     },
     {
-      "name": "The Help page's Levels link returns to the Square level list",
-      "detail": "24 square levels after leaving Help"
+      "name": "Close, Escape, backdrop, and the bottom button all dismiss Help",
+      "detail": "each returns focus to the top-bar Help button and restores the level list"
     },
     {
-      "name": "Hex home opens Help with its own chapter context",
-      "detail": "the Levels link returns to the 25 hex levels"
+      "name": "Keyboard focus stays inside the Help overlay",
+      "detail": "Tab wraps from the bottom Close button to the top close control; Shift+Tab wraps back"
     },
     {
-      "name": "Help opened from a Square level leaves the level untouched",
-      "detail": "target=_blank with rel=noopener; a separate Help tab opens while the board, moves, and score stay put"
+      "name": "Hex home opens the same Help overlay in place",
+      "detail": "the 25-level hex board stays underneath; no navigation"
     },
     {
-      "name": "Help opened from a Hex level leaves the level untouched",
-      "detail": "61 tiles stay in place while Help opens in a separate tab"
+      "name": "Help over Square play leaves the level exactly as it was",
+      "detail": "64 tiles, moves, score, and heading stay unchanged while the overlay opens and closes"
     },
     {
-      "name": "The Help page fits 390px and 320px phones",
-      "detail": "390×844: no overflow, 7 items, 40px+ controls, 1019px tall; 320×700: no overflow, 7 items, 40px+ controls, 1037px tall"
+      "name": "Help over Hex play leaves the 61-tile board untouched",
+      "detail": "Escape closes it in place; the level stays open with the same board, moves, and score"
     },
     {
-      "name": "Game top bars keep the Help control usable at 390px and 320px",
+      "name": "The Help overlay fits 390px and 320px phones",
+      "detail": "390×844: card 374×796, content 794px in 794px, no overflow; 320×700: card 304×684, content 819px in 682px, no overflow"
+    },
+    {
+      "name": "Game top bars keep the Help button usable at 390px and 320px",
       "detail": "8 home/play layouts in both chapters; no overlap, no horizontal overflow, 40px Help targets"
     },
     {
       "name": "Runtime audit is clean",
-      "detail": "239 local requests, all successful; no console errors, exceptions, or external calls"
+      "detail": "267 local requests, all successful; no console errors, exceptions, or external calls"
     }
   ],
   "console": [],

@@ -29,7 +29,7 @@ jobs:
       - name: Stage the playable web build
         run: |
           mkdir _site
-          cp index.html hex.html help.html _site/
+          cp index.html hex.html _site/
           cp -r src assets _site/
 
       - name: Configure GitHub Pages

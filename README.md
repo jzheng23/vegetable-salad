@@ -15,7 +15,7 @@ Both chapters use the same match rules, specials, dressing, Lettuce Wraps, mushr
 
 ## Play
 
-**Online:** [Square chapter](https://jzheng23.github.io/vegetable-salad/) · [Hex chapter](https://jzheng23.github.io/vegetable-salad/hex.html) · [Help](https://jzheng23.github.io/vegetable-salad/help.html)
+**Online:** [Square chapter](https://jzheng23.github.io/vegetable-salad/) · [Hex chapter](https://jzheng23.github.io/vegetable-salad/hex.html)
 
 Run locally with **Node.js 20+** (no dependencies or build step):
 
@@ -26,11 +26,10 @@ npm start
 
 - Square: <http://127.0.0.1:4173/>
 - Hex: <http://127.0.0.1:4173/hex.html>
-- Help: <http://127.0.0.1:4173/help.html>
 
 Use the **Square / Hex** switch on either level board to change chapters. The hex picker is itself a grid of hex-shaped levels in nine columns: **1, 2, 3, 4, 5, 4, 3, 2, 1**. For a phone on the same Wi-Fi, start the server with `$env:HOST='0.0.0.0'; node server.mjs` and open `http://<this-computer-ip>:4173/hex.html`.
 
-The **Help** button in the top bar opens the short rules page from any screen. During a level it opens in a new tab so the board stays untouched.
+The **Help** button in the top bar opens a compact in-game reference for specials, obstacles, and combinations.
 
 ## How to play
 
@@ -58,7 +57,7 @@ Special pieces can be swapped together for larger effects. Progress is saved loc
 - Browser QA scripts use the local server and headless Chrome on port 9333:
   - `node --experimental-websocket scripts/browser-qa.mjs` — 33 square checks.
   - `node --experimental-websocket scripts/browser-qa-hex.mjs` — 15 hex checks.
-  - `node --experimental-websocket scripts/browser-qa-help.mjs` — 9 Help checks.
+  - `node --experimental-websocket scripts/browser-qa-help.mjs` — 10 Help overlay checks.
 
 The game uses plain ES modules, CSS, and original inline SVG artwork. Square rules live in `src/core/`, hex rules and levels in `src/hex/`, and shared art, sound, formatting, and saving in `src/ui/`. Latest reports are in `reports/`; the `artifacts/` folder is local QA evidence and is not part of the runtime.
 

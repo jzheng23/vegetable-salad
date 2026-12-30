@@ -31,6 +31,7 @@ import {
   writeSave,
 } from "../ui/save.js";
 import { SoundBoard } from "../ui/audio.js";
+import { helpButtonMarkup, openHelpOverlay } from "../ui/help.js";
 import {
   fitNumberText,
   formatClock,
@@ -63,7 +64,6 @@ const QUERY_SEED = Number.isInteger(requestedSeed) && requestedSeed > 0 && reque
 
 const DEFAULT_BOARD_HELP = "Tap two neighboring vegetables, or swipe one toward the other.";
 const KEYBOARD_BOARD_HELP = "Arrow keys move the hex cursor. Enter selects or swaps. Escape clears the selection.";
-const HELP_ICON = `<svg class="icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="14.5"/><path d="M15.4 15.7a5.1 5.1 0 1 1 7.6 4.4c-1.6.9-2.6 2-2.6 3.7"/><path d="M20.4 28.4v.2"/></svg>`;
 
 function createInitialState() {
   const save = loadSave();
@@ -174,19 +174,13 @@ function brandBlock() {
   return `<div class="brand">${brandMark()}<span class="brand-name">Vegetable Salad</span><span class="version-tag" title="Game version">${APP_VERSION_LABEL}</span></div>`;
 }
 
-function helpLinkMarkup({ newTab = false } = {}) {
-  const target = newTab ? ' target="_blank" rel="noopener"' : "";
-  const label = newTab ? "How to play — opens in a new tab" : "How to play";
-  return `<a class="help-link" href="./help.html?from=hex"${target} aria-label="${label}" title="How to play">${HELP_ICON}<span>Help</span></a>`;
-}
-
-function topbarMarkup({ back = false, helpInNewTab = false } = {}) {
+function topbarMarkup({ back = false } = {}) {
   return `
     <header class="topbar">
       ${back ? `<button class="back-btn" type="button" data-action="home" aria-label="Back to the hex level list">${icon("arrowLeft")}<span>Levels</span></button>` : `<span class="topbar-spacer" aria-hidden="true"></span>`}
       ${brandBlock()}
       <div class="topbar-actions">
-        ${helpLinkMarkup({ newTab: helpInNewTab })}
+        ${helpButtonMarkup()}
         ${soundButtonMarkup()}
       </div>
     </header>
@@ -394,7 +388,7 @@ function renderPlay() {
   root.className = "app view-play view-hex";
   root.innerHTML = `
     <div class="play-shell">
-      ${topbarMarkup({ back: true, helpInNewTab: true })}
+      ${topbarMarkup({ back: true })}
       <main class="play-layout">
         <div class="level-intro">
           <div class="level-intro-top">
@@ -1780,6 +1774,11 @@ root.addEventListener("click", (event) => {
   }
   if (action === "close-timer-settings") {
     closeTimerSettings(true);
+    return;
+  }
+  if (action === "open-help") {
+    if (appState.busy) return;
+    openHelpOverlay(root);
     return;
   }
   sound.unlock();

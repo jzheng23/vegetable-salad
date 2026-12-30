@@ -1,6 +1,6 @@
 /**
- * Real-browser checks for the Help page and its top-bar links. Requires the
- * local server and the same headless Chrome setup as the other QA scripts:
+ * Real-browser checks for the in-game Help overlay. Requires the local server
+ * and the same headless Chrome setup as the other QA scripts:
  *   node --experimental-websocket scripts/browser-qa-help.mjs
  */
 import assert from "node:assert/strict";
@@ -8,12 +8,31 @@ import fs from "node:fs";
 import { BrowserSession } from "./cdp.mjs";
 
 const BASE = "http://127.0.0.1:4173";
-const PORT = 9333;
+const PORT = Number(process.env.CDP_PORT || 9333);
 const checks = [];
 const record = (name, detail = "") => {
   checks.push({ name, detail });
   console.log(`PASS  ${name}${detail ? ` — ${detail}` : ""}`);
 };
+
+const EXPECTED_SPECIALS = [
+  ["Julienne", "Four in a line. Clears the whole line."],
+  ["Crouton Burst", "Cross two runs of three. Clears the area around it."],
+  ["Dressing Bottle", "Five in a line. Swap it with a vegetable to clear that color."],
+  ["Snap Pea Square only", "Four in a 2×2. Swap it beside a vegetable to eat a helpful target."],
+];
+const EXPECTED_OBSTACLES = [
+  ["Dressing", "Match or blast the vegetable on top to peel one layer."],
+  ["Lettuce Wrap", "Match or blast beside it to peel one layer."],
+  ["Mushroom", "Can’t be swapped. Clear below it to drop and collect it."],
+];
+const EXPECTED_COMBOS = [
+  ["Julienne + Julienne", "Clears the lines through both."],
+  ["Burst + Burst", "Bigger blast."],
+  ["Julienne + Burst", "Wide cross around the Burst."],
+  ["Bottle + Bottle", "Clears the board."],
+  ["Bottle + Julienne or Burst", "Turns that color into more of that special, then clears it."],
+];
 
 const page = await BrowserSession.open(PORT, `${BASE}/`);
 await page.setMotionPreference("no-preference");
@@ -26,42 +45,6 @@ async function fresh(url) {
   await page.sleep(320);
 }
 
-const readHelpLink = () =>
-  page.evaluate(`(() => {
-    const link = document.querySelector(".help-link");
-    if (!link) return null;
-    const box = link.getBoundingClientRect();
-    return {
-      href: link.getAttribute("href"),
-      target: link.getAttribute("target"),
-      rel: link.getAttribute("rel"),
-      label: link.getAttribute("aria-label"),
-      title: link.getAttribute("title"),
-      text: link.textContent.trim(),
-      hasIcon: Boolean(link.querySelector("svg")),
-      visible: box.width > 0 && box.height > 0
-    };
-  })()`);
-
-const expectedHelpLink = (chapter, newTab) => ({
-  href: `./help.html?from=${chapter}`,
-  target: newTab ? "_blank" : null,
-  rel: newTab ? "noopener" : null,
-  label: newTab ? "How to play — opens in a new tab" : "How to play",
-  title: "How to play",
-  text: "Help",
-  hasIcon: true,
-  visible: true,
-});
-
-async function waitForHelp(from) {
-  await page.waitFor(
-    `location.pathname.endsWith("/help.html") && location.search === "?from=${from}" && document.querySelectorAll(".help-piece").length === 7`,
-    10000,
-  );
-  await page.sleep(220);
-}
-
 async function openLevel(level) {
   await page.evaluate(`document.querySelector('.level-btn[data-level="${level}"]').click()`);
   await page.waitFor(
@@ -71,185 +54,293 @@ async function openLevel(level) {
   await page.sleep(250);
 }
 
-const readPlayState = () =>
+async function openHelp() {
+  assert.equal(await page.evaluate(`document.querySelectorAll(".help-overlay").length`), 0, "Help should start closed.");
+  await page.evaluate(`document.querySelector(".help-btn").click()`);
+  await page.waitFor(`document.querySelector(".help-overlay")?.classList.contains("is-visible") === true`, 3000);
+  await page.sleep(120);
+}
+
+async function closeHelpWith(selector) {
+  await page.evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  await page.waitFor(`!document.querySelector(".help-overlay")`, 3000);
+  await page.sleep(100);
+}
+
+async function waitForClosed() {
+  await page.waitFor(`!document.querySelector(".help-overlay")`, 3000);
+  await page.sleep(100);
+}
+
+const readPageState = () =>
   page.evaluate(`(() => ({
+    href: location.href,
     path: location.pathname,
-    viewPlay: Boolean(document.querySelector(".view-play")),
-    heading: document.querySelector(".level-intro h1")?.textContent ?? null,
+    view: document.querySelector(".view-play") ? "play" : "home",
+    levelButtons: document.querySelectorAll(".level-btn").length,
     tiles: document.querySelectorAll(".tile").length,
     moves: document.querySelector('[data-hud="moves"]')?.textContent ?? null,
     score: document.querySelector('[data-hud="score"]')?.textContent ?? null,
-    selected: document.querySelectorAll(".tile.is-selected").length
+    heading: document.querySelector(".level-intro h1")?.textContent ?? null,
+    selected: document.querySelectorAll(".tile.is-selected").length,
+    overlay: Boolean(document.querySelector(".help-overlay")),
+    helpButtonFocused: document.activeElement?.classList.contains("help-btn") ?? false
   }))()`);
 
-const readHelpPage = () =>
+const readOverlay = () =>
   page.evaluate(`(() => {
     const clean = (value) => value.replace(/\\s+/g, " ").trim();
-    const text = (selector) => { const el = document.querySelector(selector); return el ? clean(el.textContent) : null; };
-    const box = (selector) => { const el = document.querySelector(selector); if (!el) return null; const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
+    const rect = (element) => {
+      if (!element) return null;
+      const r = element.getBoundingClientRect();
+      return { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), width: Math.round(r.width), height: Math.round(r.height) };
+    };
+    const overlay = document.querySelector(".help-overlay");
+    const card = overlay?.querySelector(".help-card");
+    const helpButton = document.querySelector(".help-btn");
+    const shell = document.querySelector(".home-shell, .play-shell");
     return {
-      title: document.title,
-      h1: text(".help-head h1"),
-      lede: text(".help-lede"),
-      steps: [...document.querySelectorAll(".help-step h2")].map((el) => clean(el.textContent)),
-      names: [...document.querySelectorAll(".help-piece h3")].map((el) => clean(el.textContent)),
-      descriptions: [...document.querySelectorAll(".help-piece p")].map((el) => clean(el.textContent)),
-      tag: text(".help-tag"),
-      boards: [...document.querySelectorAll(".help-boards p")].map((el) => clean(el.textContent)),
-      glyphs: [...document.querySelectorAll(".help-glyph")].map((el) => {
-        const r = el.getBoundingClientRect();
-        return { name: el.dataset.glyph, drawn: Boolean(el.querySelector("svg, .dressing-sheen")), w: Math.round(r.width), h: Math.round(r.height) };
-      }),
-      levelsHref: document.querySelector("#help-levels")?.getAttribute("href"),
-      levelsLabel: document.querySelector("#help-levels")?.getAttribute("aria-label"),
-      levelsIcon: Boolean(document.querySelector("#help-levels svg")),
-      levelsBox: box("#help-levels"),
-      brandMark: Boolean(document.querySelector(".brand .brand-svg")),
-      version: text(".version-tag"),
-      actions: [...document.querySelectorAll(".help-actions a")].map((a) => {
-        const r = a.getBoundingClientRect();
-        return { href: a.getAttribute("href"), text: clean(a.textContent), w: Math.round(r.width), h: Math.round(r.height), left: Math.round(r.left), right: Math.round(r.right) };
-      }),
-      words: document.querySelector(".help-main").innerText.trim().split(/\\s+/).length,
-      viewport: { w: innerWidth, h: innerHeight, sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight },
-      sectionsFit: [...document.querySelectorAll(".help-step, .help-piece, .help-pieces, .help-head, .help-boards")].every((el) => el.scrollWidth <= el.clientWidth + 1),
-      piecesVisible: [...document.querySelectorAll(".help-piece")].every((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; })
+      helpButton: helpButton ? {
+        tag: helpButton.tagName,
+        href: helpButton.getAttribute("href"),
+        target: helpButton.getAttribute("target"),
+        popup: helpButton.getAttribute("aria-haspopup"),
+        label: helpButton.getAttribute("aria-label"),
+        title: helpButton.getAttribute("title"),
+        text: clean(helpButton.textContent),
+        icon: Boolean(helpButton.querySelector("svg"))
+      } : null,
+      overlay: Boolean(overlay),
+      role: overlay?.getAttribute("role") ?? null,
+      modal: overlay?.getAttribute("aria-modal") ?? null,
+      labelledby: overlay?.getAttribute("aria-labelledby") ?? null,
+      title: clean(document.querySelector(".help-head h2")?.textContent ?? ""),
+      headings: [...document.querySelectorAll(".help-section h3")].map((el) => clean(el.textContent)),
+      pieces: [...document.querySelectorAll(".help-piece")].map((el) => ({
+        section: clean(el.closest(".help-section")?.querySelector("h3")?.textContent ?? ""),
+        name: clean(el.querySelector("h4")?.textContent ?? ""),
+        text: clean(el.querySelector("p")?.textContent ?? "")
+      })),
+      combos: [...document.querySelectorAll(".help-combos li")].map((el) => ({
+        pair: clean(el.querySelector("strong")?.textContent ?? ""),
+        text: clean(el.querySelector("span")?.textContent ?? "")
+      })),
+      glyphs: [...document.querySelectorAll(".help-glyph")].map((el) => ({ name: el.dataset.glyph, drawn: Boolean(el.querySelector("svg, .dressing-sheen")), box: rect(el) })),
+      card: rect(card),
+      overlayBox: rect(overlay),
+      closeButton: rect(document.querySelector(".help-close")),
+      footButton: rect(document.querySelector(".help-foot .btn")),
+      scroll: card ? { height: card.clientHeight, scrollHeight: card.scrollHeight, top: card.scrollTop } : null,
+      words: clean(card?.innerText ?? "").split(/\\s+/).filter(Boolean).length,
+      viewport: { width: innerWidth, height: innerHeight, scrollWidth: document.documentElement.scrollWidth, scrollHeight: document.documentElement.scrollHeight },
+      activeClass: document.activeElement?.className ?? "",
+      activeAction: document.activeElement?.getAttribute("data-action") ?? null,
+      activeInside: Boolean(overlay && overlay.contains(document.activeElement)),
+      backgroundInert: Boolean(shell && [...shell.children].every((el) => (el.classList.contains("help-overlay") ? !el.inert : el.inert))),
+      hasBasics: Boolean(document.querySelector(".help-steps, .help-lede, .help-boards")),
+      linksInside: [...(overlay?.querySelectorAll("a[href]") ?? [])].map((a) => a.getAttribute("href"))
     };
   })()`);
 
-async function waitForHelpTarget(from, timeout = 6000) {
-  const started = Date.now();
-  while (Date.now() - started < timeout) {
-    const targets = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
-    const match = targets.find((target) => target.type === "page" && target.url.includes(`/help.html?from=${from}`));
-    if (match) return match;
-    await page.sleep(100);
-  }
-  throw new Error(`Help did not open in a new tab for ${from}.`);
-}
-
-async function closeTarget(id) {
-  await fetch(`http://127.0.0.1:${PORT}/json/close/${id}`);
-  await page.sleep(300);
+function assertContent(overlay) {
+  assert.equal(overlay.role, "dialog");
+  assert.equal(overlay.modal, "true");
+  assert.equal(overlay.labelledby, "help-title");
+  assert.equal(overlay.title, "Help");
+  assert.deepEqual(overlay.headings, ["Specials", "Obstacles", "Combinations"]);
+  assert.equal(overlay.pieces.length, 7);
+  assert.deepEqual(
+    overlay.pieces.filter((piece) => piece.section === "Specials").map((piece) => [piece.name, piece.text]),
+    EXPECTED_SPECIALS,
+  );
+  assert.deepEqual(
+    overlay.pieces.filter((piece) => piece.section === "Obstacles").map((piece) => [piece.name, piece.text]),
+    EXPECTED_OBSTACLES,
+  );
+  assert.deepEqual(overlay.combos.map((combo) => [combo.pair, combo.text]), EXPECTED_COMBOS);
+  assert.ok(overlay.combos.every((combo) => !combo.pair.includes("Snap Pea")), "additive Snap Pea pair combinations should be omitted");
+  assert.ok(overlay.combos.every((combo) => !combo.text.includes("eat targets")), "additive combo text should be omitted");
+  assert.equal(overlay.hasBasics, false, "the overlay should not include the old basics, intro, or board notes");
+  assert.deepEqual(overlay.linksInside, []);
+  assert.equal(overlay.glyphs.length, 7);
+  assert.deepEqual(
+    overlay.glyphs.map((glyph) => glyph.name),
+    ["julienne", "burst", "bottle", "fish", "dressing", "wrap", "mushroom"],
+  );
+  assert.ok(overlay.glyphs.every((glyph) => glyph.drawn && glyph.box.width >= 30 && glyph.box.height >= 30), JSON.stringify(overlay.glyphs));
+  assert.ok(overlay.words <= 160, `Help should remain brief; found ${overlay.words} words.`);
 }
 
 try {
   // -------------------------------------------------------------------------
-  // 1. Help from the Square home, then back to its levels
+  // 1. Square home: opens in place, dialog semantics, background inert
   // -------------------------------------------------------------------------
   await fresh(`${BASE}/`);
   await page.waitFor(`document.querySelectorAll(".level-btn").length === 24`);
-  const squareHomeLink = await readHelpLink();
-  assert.deepEqual(squareHomeLink, expectedHelpLink("square", false));
-  await page.evaluate(`document.querySelector(".help-link").click()`);
-  await waitForHelp("square");
-  assert.ok((await page.evaluate(`location.href`)).endsWith("/help.html?from=square"));
+  const squareHomeBefore = await readPageState();
+  const initial = await readOverlay();
+  assert.deepEqual(initial.helpButton, {
+    tag: "BUTTON",
+    href: null,
+    target: null,
+    popup: "dialog",
+    label: "How to play",
+    title: "How to play",
+    text: "Help",
+    icon: true,
+  });
+  await openHelp();
+  const squareHomeOpen = await readPageState();
+  const squareHomeOverlay = await readOverlay();
+  assert.equal(squareHomeOpen.href, squareHomeBefore.href, "opening Help must not navigate");
+  assert.equal(squareHomeOpen.view, "home");
+  assert.equal(squareHomeOpen.overlay, true);
+  assert.equal(squareHomeOverlay.backgroundInert, true);
+  assert.equal(squareHomeOverlay.activeInside, true);
+  assert.match(squareHomeOverlay.activeClass, /help-close/);
   record(
-    "The top-bar Help link on Square home opens the Help page in the same tab",
-    "labeled Help, with a question-mark icon and no new-tab target",
+    "The Help button opens an in-game overlay on Square home",
+    "a dialog over the level list with the page behind it inert; no navigation or new tab",
   );
 
   // -------------------------------------------------------------------------
-  // 2. Brief, complete rules content
+  // 2. Content: only Specials, Obstacles, and non-additive Combinations
   // -------------------------------------------------------------------------
-  const help = await readHelpPage();
-  assert.equal(help.title, "How to Play · Vegetable Salad");
-  assert.equal(help.h1, "How to play");
-  assert.deepEqual(help.steps, ["Swap", "Match", "Finish"]);
-  assert.equal(help.names.length, 7, "one line for each special or obstacle");
-  assert.deepEqual(help.names, [
-    "Julienne",
-    "Crouton Burst",
-    "Dressing Bottle",
-    "Snap Pea Square only",
-    "Dressing",
-    "Lettuce Wrap",
-    "Mushroom",
-  ]);
-  assert.equal(help.tag, "Square only");
-  assert.match(help.descriptions[0], /Four in a line\. Clears the whole line\./);
-  assert.match(help.descriptions[1], /Cross two runs of three\./);
-  assert.match(help.descriptions[2], /Five in a line\./);
-  assert.match(help.descriptions[3], /Four in a 2×2\./);
-  assert.ok(help.boards.some((line) => line.startsWith("Square Match rows or columns.")));
-  assert.ok(help.boards.some((line) => line.includes("Hex Match vertically or diagonally. No Snap Pea.")));
-  assert.equal(help.glyphs.length, 7);
-  assert.ok(help.glyphs.every((glyph) => glyph.drawn && glyph.w >= 40 && glyph.h >= 40), JSON.stringify(help.glyphs));
-  assert.ok(help.words <= 220, `Help page should stay brief; found ${help.words} words.`);
-  assert.equal(help.brandMark, true);
-  assert.equal(help.version, "v1.2.0");
-  assert.deepEqual(help.actions.map((action) => action.href), ["./index.html", "./hex.html"]);
+  assertContent(squareHomeOverlay);
+  await page.screenshot("artifacts/help-overlay-desktop.png");
   record(
-    "The Help page is a concise rules reference",
-    `3 basics, 7 specials/obstacles, Square-only Snap Pea, no Snap Pea in hex; ${help.words} words; all 7 art glyphs drawn`,
+    "Help contains only Specials, Obstacles, and Combinations",
+    `4 specials, 3 obstacles, ${squareHomeOverlay.combos.length} merged combos; ${squareHomeOverlay.words} words; additive Snap Pea combos omitted; 7 art glyphs`,
   );
 
   // -------------------------------------------------------------------------
-  // 3. Levels returns to the Square chapter
+  // 3. Every close path dismisses the overlay and returns focus
   // -------------------------------------------------------------------------
-  assert.equal(help.levelsHref, "./index.html");
-  assert.equal(help.levelsLabel, "Back to levels");
-  assert.equal(help.levelsIcon, true);
-  await page.evaluate(`document.querySelector("#help-levels").click()`);
-  await page.waitFor(`location.pathname.endsWith("/index.html") && document.querySelectorAll(".level-btn").length === 24`, 10000);
-  assert.equal(await page.evaluate(`Boolean(document.querySelector(".view-home:not(.view-hex)"))`), true);
-  record("The Help page's Levels link returns to the Square level list", "24 square levels after leaving Help");
+  await closeHelpWith(".help-close");
+  const afterX = await readPageState();
+  assert.equal(afterX.overlay, false);
+  assert.equal(afterX.href, squareHomeBefore.href);
+  assert.equal(afterX.levelButtons, 24);
+  assert.equal(afterX.helpButtonFocused, true);
+  assert.equal(await page.evaluate(`document.querySelector(".topbar").inert`), false);
+
+  await openHelp();
+  await page.key("Escape");
+  await waitForClosed();
+  assert.equal((await readPageState()).helpButtonFocused, true);
+
+  await openHelp();
+  await page.mouseClick(4, 4);
+  await waitForClosed();
+  assert.equal((await readPageState()).helpButtonFocused, true);
+
+  await openHelp();
+  await closeHelpWith(".help-foot .btn");
+  assert.equal((await readPageState()).helpButtonFocused, true);
+  record(
+    "Close, Escape, backdrop, and the bottom button all dismiss Help",
+    "each returns focus to the top-bar Help button and restores the level list",
+  );
 
   // -------------------------------------------------------------------------
-  // 4. Help from the Hex home remembers the Hex chapter
+  // 4. Focus stays inside the overlay while tabbing
+  // -------------------------------------------------------------------------
+  await openHelp();
+  await page.evaluate(`document.querySelector(".help-foot .btn").focus()`);
+  await page.key("Tab");
+  await page.sleep(100);
+  let focusState = await readOverlay();
+  assert.equal(focusState.activeInside, true);
+  assert.match(focusState.activeClass, /help-close/);
+  await page.send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Tab", code: "Tab", modifiers: 8 });
+  await page.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", modifiers: 8 });
+  await page.sleep(100);
+  focusState = await readOverlay();
+  assert.equal(focusState.activeInside, true);
+  assert.match(focusState.activeClass, /btn btn-primary/);
+  await closeHelpWith(".help-close");
+  record("Keyboard focus stays inside the Help overlay", "Tab wraps from the bottom Close button to the top close control; Shift+Tab wraps back");
+
+  // -------------------------------------------------------------------------
+  // 5. Hex home uses the same overlay in place
   // -------------------------------------------------------------------------
   await fresh(`${BASE}/hex.html`);
   await page.waitFor(`document.querySelectorAll(".level-btn").length === 25`);
-  assert.deepEqual(await readHelpLink(), expectedHelpLink("hex", false));
-  await page.evaluate(`document.querySelector(".help-link").click()`);
-  await waitForHelp("hex");
-  const hexHelp = await readHelpPage();
-  assert.equal(hexHelp.levelsHref, "./hex.html");
-  await page.evaluate(`document.querySelector("#help-levels").click()`);
-  await page.waitFor(`location.pathname.endsWith("/hex.html") && document.querySelectorAll(".level-btn").length === 25`, 10000);
-  assert.equal(await page.evaluate(`Boolean(document.querySelector(".view-home.view-hex"))`), true);
-  record("Hex home opens Help with its own chapter context", "the Levels link returns to the 25 hex levels");
+  const hexHomeBefore = await readPageState();
+  await openHelp();
+  const hexHomeOverlay = await readOverlay();
+  const hexHomeOpen = await readPageState();
+  assert.equal(hexHomeOpen.href, hexHomeBefore.href);
+  assert.equal(hexHomeOpen.path, "/hex.html");
+  assert.equal(hexHomeOpen.levelButtons, 25);
+  assert.equal(hexHomeOverlay.backgroundInert, true);
+  assertContent(hexHomeOverlay);
+  await closeHelpWith(".help-foot .btn");
+  assert.equal((await readPageState()).href, hexHomeBefore.href);
+  record("Hex home opens the same Help overlay in place", "the 25-level hex board stays underneath; no navigation");
 
   // -------------------------------------------------------------------------
-  // 5. Mid-level Help opens a new tab and leaves the Square board intact
+  // 6. Square play: board, moves, and score stay put behind the overlay
   // -------------------------------------------------------------------------
   await fresh(`${BASE}/`);
   await page.waitFor(`document.querySelectorAll(".level-btn").length === 24`);
   await openLevel(1);
-  assert.deepEqual(await readHelpLink(), expectedHelpLink("square", true));
-  const squareBefore = await readPlayState();
-  await page.evaluate(`document.querySelector(".help-link").click()`);
-  const squareHelpTarget = await waitForHelpTarget("square");
-  const squareAfter = await readPlayState();
-  assert.deepEqual(squareAfter, squareBefore);
-  assert.equal(squareAfter.tiles, 64);
-  await closeTarget(squareHelpTarget.id);
+  const squarePlayBefore = await readPageState();
+  await openHelp();
+  const squarePlayOverlay = await readOverlay();
+  const squarePlayDuring = await readPageState();
+  assert.equal(squarePlayDuring.href, squarePlayBefore.href);
+  assert.equal(squarePlayDuring.view, "play");
+  assert.deepEqual(
+    { tiles: squarePlayDuring.tiles, moves: squarePlayDuring.moves, score: squarePlayDuring.score, heading: squarePlayDuring.heading, selected: squarePlayDuring.selected },
+    { tiles: squarePlayBefore.tiles, moves: squarePlayBefore.moves, score: squarePlayBefore.score, heading: squarePlayBefore.heading, selected: squarePlayBefore.selected },
+  );
+  assert.equal(squarePlayOverlay.backgroundInert, true);
+  await page.screenshot("artifacts/help-overlay-square-play.png");
+  await closeHelpWith(".help-foot .btn");
+  const squarePlayAfter = await readPageState();
+  assert.deepEqual(
+    { view: squarePlayAfter.view, tiles: squarePlayAfter.tiles, moves: squarePlayAfter.moves, score: squarePlayAfter.score, heading: squarePlayAfter.heading, selected: squarePlayAfter.selected },
+    { view: squarePlayBefore.view, tiles: squarePlayBefore.tiles, moves: squarePlayBefore.moves, score: squarePlayBefore.score, heading: squarePlayBefore.heading, selected: squarePlayBefore.selected },
+  );
+  assert.equal(squarePlayAfter.helpButtonFocused, true);
   record(
-    "Help opened from a Square level leaves the level untouched",
-    "target=_blank with rel=noopener; a separate Help tab opens while the board, moves, and score stay put",
+    "Help over Square play leaves the level exactly as it was",
+    "64 tiles, moves, score, and heading stay unchanged while the overlay opens and closes",
   );
 
   // -------------------------------------------------------------------------
-  // 6. Mid-level Help leaves the Hex board intact too
+  // 7. Hex play: the 61-tile board stays put behind the overlay
   // -------------------------------------------------------------------------
   await fresh(`${BASE}/hex.html`);
   await page.waitFor(`document.querySelectorAll(".level-btn").length === 25`);
   await openLevel(25);
-  assert.deepEqual(await readHelpLink(), expectedHelpLink("hex", true));
-  const hexBefore = await readPlayState();
-  await page.evaluate(`document.querySelector(".help-link").click()`);
-  const hexHelpTarget = await waitForHelpTarget("hex");
-  const hexAfter = await readPlayState();
-  assert.deepEqual(hexAfter, hexBefore);
-  assert.equal(hexAfter.tiles, 61);
-  await closeTarget(hexHelpTarget.id);
+  const hexPlayBefore = await readPageState();
+  await openHelp();
+  const hexPlayOverlay = await readOverlay();
+  const hexPlayDuring = await readPageState();
+  assert.equal(hexPlayDuring.href, hexPlayBefore.href);
+  assert.equal(hexPlayDuring.path, "/hex.html");
+  assert.equal(hexPlayDuring.tiles, 61);
+  assert.equal(hexPlayDuring.moves, hexPlayBefore.moves);
+  assert.equal(hexPlayDuring.score, hexPlayBefore.score);
+  assert.equal(hexPlayDuring.heading, hexPlayBefore.heading);
+  assert.equal(hexPlayOverlay.backgroundInert, true);
+  await page.key("Escape");
+  await waitForClosed();
+  const hexPlayAfter = await readPageState();
+  assert.equal(hexPlayAfter.href, hexPlayBefore.href);
+  assert.equal(hexPlayAfter.tiles, 61);
+  assert.equal(hexPlayAfter.moves, hexPlayBefore.moves);
+  assert.equal(hexPlayAfter.score, hexPlayBefore.score);
+  assert.equal(hexPlayAfter.helpButtonFocused, true);
   record(
-    "Help opened from a Hex level leaves the level untouched",
-    "61 tiles stay in place while Help opens in a separate tab",
+    "Help over Hex play leaves the 61-tile board untouched",
+    "Escape closes it in place; the level stays open with the same board, moves, and score",
   );
 
   // -------------------------------------------------------------------------
-  // 7. Help page fits small phones
+  // 8. Phone layouts: the overlay fits and scrolls inside the screen
   // -------------------------------------------------------------------------
   const phoneResults = [];
   for (const [width, height] of [
@@ -257,23 +348,31 @@ try {
     [320, 700],
   ]) {
     await page.viewport(width, height, { mobile: true, touch: true });
-    await page.navigate(`${BASE}/help.html?from=square`);
-    await page.waitFor(`document.querySelectorAll(".help-glyph").length === 7 && document.querySelectorAll(".help-glyph svg, .help-glyph .dressing-sheen").length >= 7`, 10000);
-    await page.sleep(250);
-    const view = await readHelpPage();
-    assert.ok(view.viewport.sw <= width, `Help page overflows horizontally at ${width}px: ${view.viewport.sw}px.`);
-    assert.ok(view.sectionsFit, `A Help section overflows its card at ${width}px.`);
-    assert.ok(view.piecesVisible, "all seven specials and obstacles should be visible");
-    assert.ok(view.actions.every((action) => action.left >= 0 && action.right <= width && action.h >= 40), JSON.stringify(view.actions));
-    assert.ok(view.levelsBox && view.levelsBox.left >= 0 && view.levelsBox.right <= width && view.levelsBox.h >= 40, JSON.stringify(view.levelsBox));
-    assert.ok(view.glyphs.every((glyph) => glyph.w >= 40 && glyph.h >= 40), JSON.stringify(view.glyphs));
-    phoneResults.push(`${width}×${height}: no overflow, 7 items, 40px+ controls, ${view.viewport.sh}px tall`);
-    await page.screenshot(`artifacts/help-qa-mobile-${width}.png`, { fullPage: true });
+    await fresh(`${BASE}/`);
+    await page.waitFor(`document.querySelectorAll(".level-btn").length === 24`);
+    await openHelp();
+    const view = await readOverlay();
+    assert.ok(view.card.left >= 0 && view.card.right <= width, `card out of viewport horizontally at ${width}px: ${JSON.stringify(view.card)}`);
+    assert.ok(view.card.top >= 0 && view.card.bottom <= height, `card out of viewport vertically at ${width}px: ${JSON.stringify(view.card)}`);
+    assert.ok(view.viewport.scrollWidth <= width, `page overflow at ${width}px: ${view.viewport.scrollWidth}`);
+    assert.ok(view.closeButton.width >= 40 && view.closeButton.height >= 40, "top close control should be at least 40px");
+    assert.ok(view.footButton.width >= 40 && view.footButton.height >= 40, "bottom Close button should be at least 40px");
+    assert.ok(view.glyphs.every((glyph) => glyph.box.width >= 36 && glyph.box.height >= 36), JSON.stringify(view.glyphs));
+    assert.equal(view.activeInside, true);
+    await page.screenshot(`artifacts/help-overlay-mobile-${width}.png`);
+    await page.evaluate(`document.querySelector(".help-card").scrollTop = document.querySelector(".help-card").scrollHeight`);
+    await page.sleep(120);
+    const scrolled = await readOverlay();
+    assert.ok(scrolled.footButton.left >= 0 && scrolled.footButton.right <= width, `footer Close out of view at ${width}px`);
+    assert.ok(scrolled.footButton.top >= 0 && scrolled.footButton.bottom <= height, `footer Close below the screen at ${width}px`);
+    await closeHelpWith(".help-foot .btn");
+    assert.equal((await readPageState()).overlay, false);
+    phoneResults.push(`${width}×${height}: card ${view.card.width}×${view.card.height}, content ${view.scroll.scrollHeight}px in ${view.scroll.height}px, no overflow`);
   }
-  record("The Help page fits 390px and 320px phones", phoneResults.join("; "));
+  record("The Help overlay fits 390px and 320px phones", phoneResults.join("; "));
 
   // -------------------------------------------------------------------------
-  // 8. Game top bars with the Help control fit narrow phones
+  // 9. Top bars with the Help button still fit narrow phones
   // -------------------------------------------------------------------------
   const topbarResults = [];
   for (const width of [390, 320]) {
@@ -287,8 +386,8 @@ try {
       await page.waitFor(`document.querySelectorAll(".level-btn").length === ${levelCount}`);
       const readBar = () =>
         page.evaluate(`(() => {
-          const rect = (selector) => { const el = document.querySelector(selector); if (!el) return null; const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), w: Math.round(r.width), h: Math.round(r.height) }; };
-          const back = rect(".back-btn"), spacer = rect(".topbar-spacer"), brand = rect(".brand"), actions = rect(".topbar-actions"), help = rect(".help-link"), sound = rect(".sound-toggle");
+          const rect = (selector) => { const el = document.querySelector(selector); if (!el) return null; const r = el.getBoundingClientRect(); return { left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), height: Math.round(r.height) }; };
+          const back = rect(".back-btn"), spacer = rect(".topbar-spacer"), brand = rect(".brand"), actions = rect(".topbar-actions"), help = rect(".help-btn"), sound = rect(".sound-toggle");
           return { back, spacer, brand, actions, help, sound, sw: document.documentElement.scrollWidth, w: innerWidth };
         })()`);
       for (const state of ["home", "play"]) {
@@ -298,19 +397,19 @@ try {
         assert.ok(bar.sw <= bar.w, `${chapter} ${state} at ${width}px overflows horizontally.`);
         assert.ok(left && bar.brand && bar.actions && bar.help && bar.sound, `missing top-bar part on ${chapter} ${state} at ${width}px`);
         assert.ok(left.left >= 0 && bar.actions.right <= bar.w, `${chapter} ${state} at ${width}px: top-bar controls leave the viewport.`);
-        assert.ok(bar.brand.left >= left.right && bar.brand.right <= bar.actions.left, `${chapter} ${state} at ${width}px: brand overlaps a top-bar control. ${JSON.stringify(bar)}`);
-        assert.ok(bar.help.w >= 40 && bar.help.h >= 40 && bar.sound.w >= 40 && bar.sound.h >= 40, `${chapter} ${state} at ${width}px: control below 40px.`);
+        assert.ok(bar.brand.left >= left.right && bar.brand.right <= bar.actions.left, `${chapter} ${state} at ${width}px: brand overlaps a control. ${JSON.stringify(bar)}`);
+        assert.ok(bar.help.width >= 40 && bar.help.height >= 40 && bar.sound.width >= 40 && bar.sound.height >= 40, `${chapter} ${state} at ${width}px: control below 40px.`);
         topbarResults.push(`${chapter} ${state} ${width}px`);
       }
     }
   }
   record(
-    "Game top bars keep the Help control usable at 390px and 320px",
+    "Game top bars keep the Help button usable at 390px and 320px",
     `${topbarResults.length} home/play layouts in both chapters; no overlap, no horizontal overflow, 40px Help targets`,
   );
 
   // -------------------------------------------------------------------------
-  // 9. Runtime audit
+  // 10. Runtime audit
   // -------------------------------------------------------------------------
   const badResponses = page.responses.filter((response) => response.status >= 400);
   const external = page.responses.filter((response) => !response.url.startsWith(BASE) && !response.url.startsWith("data:"));
@@ -318,10 +417,7 @@ try {
   assert.equal(badResponses.length, 0, `Failed requests: ${JSON.stringify(badResponses)}`);
   assert.equal(page.exceptions.length, 0, `Browser exceptions: ${page.exceptions.join(" | ")}`);
   assert.equal(page.console.filter((entry) => entry.type === "error" || entry.type === "warning").length, 0, `Console output: ${JSON.stringify(page.console)}`);
-  record(
-    "Runtime audit is clean",
-    `${page.responses.length} local requests, all successful; no console errors, exceptions, or external calls`,
-  );
+  record("Runtime audit is clean", `${page.responses.length} local requests, all successful; no console errors, exceptions, or external calls`);
 
   fs.mkdirSync("reports", { recursive: true });
   fs.writeFileSync(
