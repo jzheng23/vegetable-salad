@@ -949,7 +949,7 @@ function openTimerSettings() {
 // ---------------------------------------------------------------------------
 
 const timings = () =>
-  ({ swap: 160, hold: 150, clear: 230, created: 190, fall: 360, shuffle: 300, reject: 115, collect: 150, settle: 450 });
+  ({ swap: 320, hold: 300, clear: 460, created: 380, fall: 720, shuffle: 600, reject: 230, collect: 300, settle: 900 });
 
 const VEG_BURST_COLORS = ["#e95642", "#4f9e62", "#ee8b2d", "#8a52a2", "#f1c23a"];
 
@@ -962,7 +962,7 @@ function showFxFloat(text, sub, row, col) {
   element.style.setProperty("--fx-c", col);
   element.innerHTML = `<strong>${text}</strong>${sub ? `<span>${sub}</span>` : ""}`;
   layer.append(element);
-  window.setTimeout(() => element.remove(), 1100);
+  window.setTimeout(() => element.remove(), 2200);
 }
 
 function burstCellsFromEvent(event) {
@@ -1016,7 +1016,7 @@ function spawnBurstBits(cells) {
   layer.append(fragment);
   window.setTimeout(() => {
     for (const bit of bits) bit.remove();
-  }, 980);
+  }, 1960);
 }
 
 function handleOverlayHits(event) {
