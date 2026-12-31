@@ -492,12 +492,12 @@ try {
   assert.equal(home.locked, 23);
   assert.equal(home.pageTitle, "Vegetable Salad");
   assert.ok(home.heading.includes("Vegetable") && home.heading.includes("Salad"));
-  assert.equal(home.versionText, "v1.2.0");
+  assert.equal(home.versionText, "v1.2.1");
   assert.equal(home.developerText, "by Jian Zheng");
   assert.equal(home.timerSummary, "15:00");
   assert.ok(home.viewport.sw <= home.viewport.w, "Home should not scroll horizontally.");
   await page.screenshot(shot("home-desktop.png"));
-  record("Fresh desktop home renders with one unlocked level", "version v1.2.0 visible, byline by Jian Zheng, timer default 15:00, 23 levels locked");
+  record("Fresh desktop home renders with one unlocked level", "version v1.2.1 visible, byline by Jian Zheng, timer default 15:00, 23 levels locked");
 
   // Unlock-all is a home-only switch. It opens every level, survives a reload,
   // and restores the normal progression locks when switched off again.
@@ -610,7 +610,7 @@ try {
   await page.sleep(220);
   const offPlay = await snapshot();
   assert.equal(offPlay.timerVisible, false, "The countdown chip should be hidden while the timer is off.");
-  assert.equal(offPlay.versionText, "v1.2.0");
+  assert.equal(offPlay.versionText, "v1.2.1");
   await clickSelector(".back-btn");
   await page.waitFor("document.querySelectorAll('.level-btn').length === 24");
 

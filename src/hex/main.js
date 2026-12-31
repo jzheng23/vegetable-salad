@@ -1000,6 +1000,10 @@ function openTimerSettings() {
 // ---------------------------------------------------------------------------
 
 const timings = () =>
+  ({ swap: 160, hold: 150, clear: 230, created: 190, fall: 360, shuffle: 300, reject: 115, collect: 150, settle: 450 });
+
+// Combination effects play at half speed so the player can follow them.
+const comboTimings = () =>
   ({ swap: 320, hold: 300, clear: 460, created: 380, fall: 720, shuffle: 600, reject: 230, collect: 300, settle: 900 });
 
 const VEG_BURST_COLORS = ["#e95642", "#4f9e62", "#ee8b2d", "#8a52a2", "#f1c23a", "#4e9556"];
@@ -1112,7 +1116,7 @@ async function animateSwap(event) {
 }
 
 async function animateClear(event) {
-  const t = timings();
+  const t = event.combo ? comboTimings() : timings();
   const tiles = [];
   let sumX = 0;
   let sumY = 0;
@@ -1174,7 +1178,7 @@ async function animateClear(event) {
 }
 
 async function animateFall(event) {
-  const t = timings();
+  const t = event.combo ? comboTimings() : timings();
   const spawnEntries = [];
   const fallingElements = [];
   for (const spawn of event.spawns) {

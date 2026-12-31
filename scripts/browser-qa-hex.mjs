@@ -237,7 +237,7 @@ try {
   assert.deepEqual(home.open, ["25"]);
   assert.equal(home.completed, 0);
   assert.match(home.progress, /^0 \/ 25 complete$/);
-  assert.equal(home.version, "v1.2.0");
+  assert.equal(home.version, "v1.2.1");
   assert.match(home.heading, /Vegetable/);
   assert.equal(home.byline, "by Jian Zheng");
   assert.match(home.blurb, /Levels 25–49/);

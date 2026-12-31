@@ -1,6 +1,6 @@
 {
   "name": "vegetable-salad",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "description": "A small, original vegetable-themed match-three puzzle game.",
